@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.33](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.32...v0.2.33) (2026-12-01)
+
+* :fire: Remove the expired ab-nextjs-hooks 0.1.9 release-age pin (published 2026-11-22 01:30:22.769 Paris, safe to drop at or after 2026-11-23 01:30:22.769 Paris)
+* :arrow_up: Upgrade ab-nextjs-components to 0.8.0 (published 2026-11-22 08:05:30.257 Paris, so the one-day policy needs no new pin)
+* :wrench: Keep one search handler: `hotkey={false}` on the bar fields and the 404 field, with `shortcut` only on the 404 field so its key cap stays
+* :white_check_mark: Match the platform-strict shortcut (⌘K on Apple, Ctrl+K elsewhere) in the unit tests and in Playwright
+* :memo: Record AbDrawer's `restoreFocus` and the new search-drawer exports in the props tables
+
 ### [0.2.32](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.31...v0.2.32) (2026-11-22)
 
 * :wrench: Move to Node.js 26 (`26.x` in engines, Node 26 in CI)
