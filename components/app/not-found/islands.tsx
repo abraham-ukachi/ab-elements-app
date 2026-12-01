@@ -107,9 +107,9 @@ export function NotFoundDidYouMean() {
  * `NotFoundSearch` - Client Component 🔎
  *
  * The full-width "Search docs… ⌘K" field: a click or Enter opens the shell's search drawer.
- * `hotkey` stays on so the mock keeps its key cap. components 0.7.1 ties that cap to its own listener,
- * which opens search from anywhere (an input included) and has no `allowInInputs` switch.
- * The shell's one `useAbHotkey` is the listener that states the choice: `allowInInputs: true` ⌨️.
+ * components 0.8.0 splits the cap from the listener: `shortcut` paints ⌘K / Ctrl+K,
+ * `hotkey={false}` does not register a second `useAbHotkey`. The shell's one listener
+ * owns the combo, including while a text field is focused (`allowInInputs: true`) ⌨️.
  *
  * @param { { label: string } } props - the (translated) placeholder
  * @returns { ReactElement }
@@ -118,7 +118,6 @@ export function NotFoundSearch({ label }: Readonly<{ label: string }>) {
   // 🗄️ the shell's drawer state
   const { setOpen } = useShellDrawer();
   // return the packaged big field (size="lg": 44px, 440px wide, full width on a phone 📏; its ⌘K cap like the mock ⌨️).
-  // `hotkey` shows that cap. On components 0.7.1 the cap and the listener are one switch, so this field
-  // still listens too. It fires while typing. The shell states the same choice as `allowInInputs: true`.
-  return <AbSearchTrigger size="lg" variant="field" label={label} onOpen={() => setOpen('search')} hotkey />;
+  // `shortcut` shows that cap. `hotkey={false}` leaves the shell as the only handler, so one press opens search once.
+  return <AbSearchTrigger size="lg" variant="field" label={label} onOpen={() => setOpen('search')} shortcut hotkey={false} />;
 }

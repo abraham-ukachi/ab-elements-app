@@ -9,7 +9,7 @@
       "aliasOf": null,
       "page": "components/drawer",
       "note": null,
-      "props": 27
+      "props": 28
     },
     {
       "id": "AbDrawerSide",
@@ -607,12 +607,32 @@
       "reason": "Product drawer export. This pass documents the shared drawer contract, not this name."
     },
     {
+      "name": "AbSearchDrawerStatus",
+      "entry": "ab-nextjs-components/ab-search-drawer",
+      "reason": "Product drawer export. This pass documents the shared drawer contract, not this name."
+    },
+    {
+      "name": "AbSearchOfflineError",
+      "entry": "ab-nextjs-components/ab-search-drawer",
+      "reason": "Product drawer export. This pass documents the shared drawer contract, not this name."
+    },
+    {
       "name": "addAbSearchRecent",
       "entry": "ab-nextjs-components/ab-search-drawer",
       "reason": "Product drawer export. This pass documents the shared drawer contract, not this name."
     },
     {
+      "name": "hasAbHashTarget",
+      "entry": "ab-nextjs-components/ab-search-drawer",
+      "reason": "Product drawer export. This pass documents the shared drawer contract, not this name."
+    },
+    {
       "name": "highlightAbSearch",
+      "entry": "ab-nextjs-components/ab-search-drawer",
+      "reason": "Product drawer export. This pass documents the shared drawer contract, not this name."
+    },
+    {
+      "name": "isAbSearchOffline",
       "entry": "ab-nextjs-components/ab-search-drawer",
       "reason": "Product drawer export. This pass documents the shared drawer contract, not this name."
     },
@@ -786,8 +806,8 @@
   ],
   "counts": {
     "covered": 44,
-    "deferred": 47,
+    "deferred": 51,
     "internal": 10,
-    "publicExports": 91
+    "publicExports": 95
   }
 }
