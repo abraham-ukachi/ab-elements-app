@@ -43,13 +43,27 @@
 */
 
 
-// 📦 The package data of Home's cards & the sidebar badges (0.2.23 scaffolding): read at build time from each
-// INSTALLED package's own `package.json` (`name`, `version`, `description`), so the version chips are always real (D22).
-// Server/build only (it reads node_modules): a missing package fails the build, there's no runtime fetch (§1.4).
+// 📦 The package data of Home's cards & the sidebar badges (0.2.23 scaffolding): the installed
+// `package.json` of each Ab package (`name`, `version`, `description`), so the version chips are always real (D22).
+// 🚨 The 404 shell calls this on every request. A `readFileSync` of `node_modules/.../package.json` is invisible to
+// Next's file trace, so the Vercel function does not ship those files and the 404 render throws ENOENT (React #441).
+// Static imports put the JSON in the server bundle instead. `installedAbVersion` and the symbol scan still read files
+// at build time for the prerendered pages.
 
 // import the file helpers from Node 📁
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+// 📦 the eight installed manifests, bundled with the server (not read from disk at request time)
+import fontsPkg from 'ab-nextjs-fonts/package.json' with { type: 'json' };
+import iconsPkg from 'ab-nextjs-icons/package.json' with { type: 'json' };
+import animationsPkg from 'ab-nextjs-animations/package.json' with { type: 'json' };
+import themePkg from 'ab-nextjs-theme/package.json' with { type: 'json' };
+import hooksPkg from 'ab-nextjs-hooks/package.json' with { type: 'json' };
+import corePkg from 'ab-nextjs-core/package.json' with { type: 'json' };
+import componentsPkg from 'ab-nextjs-components/package.json' with { type: 'json' };
+import i18nPkg from 'ab-nextjs-i18n/package.json' with { type: 'json' };
+// 🔎 the root-index export names, bundled so the 404 search does not read node_modules
+import { AB_PACKAGE_SYMBOLS } from './package-symbols.ts';
 
 
 // 🆔 the eight AbElements packages, in card order (D21: i18n included)
@@ -73,6 +87,21 @@ export type AbPackage = Readonly<{
 
 // 🧪 the packages the author marked as beta (fidelity spec, approved 20:10: Animations gets the `beta` chip)
 const BETA: readonly AbPackageId[] = ['animations'];
+
+// 📦 one installed manifest (`name`, `version`, `description`)
+type InstalledPackage = Readonly<{ name?: string; version?: string; description?: string }>;
+
+// 📦 the bundled manifests, keyed like `AB_PACKAGE_IDS` 🔤
+const INSTALLED: Record<AbPackageId, InstalledPackage> = {
+  fonts: fontsPkg, // 🔤
+  icons: iconsPkg, // 🔣
+  animations: animationsPkg, // 🎬
+  theme: themePkg, // 🎨
+  hooks: hooksPkg, // 🪝
+  core: corePkg, // 🧱
+  components: componentsPkg, // 🧩
+  i18n: i18nPkg, // 🌍
+};
 
 
 /**
@@ -98,11 +127,13 @@ export function toVersionLabel(version: string): string {
  * @returns { AbPackage[] }
  */
 export function getAbPackages(root: string = process.cwd()): AbPackage[] {
+  // 🧭 `root` stays in the signature for the search index. Versions no longer come from that directory.
+  void root;
   return AB_PACKAGE_IDS.map((id) => {
     // 📛 the npm name
     const name = `ab-nextjs-${id}`;
-    // 📖 its installed package.json (throws → the build fails 🚨)
-    const pkg = JSON.parse(readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8')) as { name?: string; version?: string; description?: string };
+    // 📦 the bundled manifest (no disk read: the 404 function does not ship node_modules files it only `readFileSync`s)
+    const pkg = INSTALLED[id];
     // 🔢 the installed version
     const version = String(pkg.version ?? '');
     // 📦 the card
@@ -144,24 +175,60 @@ export function installedAbVersion(name: string, root: string = process.cwd()): 
 
 
 /**
+ * `parseAbPackageIndex` - `Ab*` / `useAb*` names in a package root index 🔎
+ *
+ * Same rules the search drawer has always used: one `export { ... }` or `export const|function`,
+ * skipping `*Props` / `*Item` / `*Option` / `*Section` / `*Group` / `*Snap` / `*Tier` / `*Side` / `*Scope`.
+ *
+ * @param { string } source - the text of `index.ts`
+ * @returns { string[] }
+ */
+export function parseAbPackageIndex(source: string): string[] {
+  // 🧩 every matching export, in source order
+  const names = [...source.matchAll(/^export\s+(?:\{([^}]*)\}|(?:const|function)\s+(\w+))/gm)]
+    .flatMap((match) => (match[1] ? match[1].split(',').map((part) => part.trim().split(/\s+as\s+/).pop() ?? '') : [match[2]]))
+    .map((name) => name.replace(/^type\s+/, '').trim())
+    .filter((name) => /^(Ab[A-Z]\w*|useAb\w+)$/.test(name) && !/(Props|Item|Option|Section|Group|Snap|Tier|Side|Scope)$/.test(name));
+  // 🆔 drop duplicates, keep the first spelling
+  return [...new Set(names)];
+}
+
+
+/**
+ * `readAbPackageIndex` - the root index text, or `''` when the package has none 📖
+ *
+ * Used by the drift test. The 404 page does not call this.
+ *
+ * @param { AbPackageId } id - the package id
+ * @param { string } root - the app root
+ * @returns { string }
+ */
+export function readAbPackageIndex(id: AbPackageId, root: string = process.cwd()): string {
+  // 📄 the three filenames the packages have shipped
+  for (const file of ['index.ts', 'index.tsx', 'index.js']) {
+    try {
+      // 📖 the first one that exists
+      return readFileSync(join(root, 'node_modules', `ab-nextjs-${id}`, file), 'utf8');
+    } catch { /* 🤷 try the next filename */ }
+  }
+  // 📭 icons has no root index
+  return '';
+}
+
+
+/**
  * `getAbPackageSymbols` - the public `Ab*` components & `useAb*` hooks a package exports (the search drawer's index) 🔎
- * Read from the installed package's root `index.ts` (or `index.js`); a package without one simply has no symbols.
+ *
+ * The names are the bundled table in `lib/package-symbols.ts`. A runtime `readFileSync` of
+ * `node_modules/ab-nextjs-*\/index.ts` is not in the Vercel file trace, so it used to return `[]`.
  *
  * @param { AbPackageId } id - the package id (e.g. `components`)
- * @param { string } root - the app root (defaults to the cwd)
+ * @param { string } root - kept for callers; the bundled table does not read it
  * @returns { string[] } - unique names, in export order (e.g. `['AbIcon', 'AbButton', ...]`)
  */
 export function getAbPackageSymbols(id: AbPackageId, root: string = process.cwd()): string[] {
-  for (const file of ['index.ts', 'index.tsx', 'index.js']) {
-    try {
-      const source = readFileSync(join(root, 'node_modules', `ab-nextjs-${id}`, file), 'utf8');
-      // 🧩 every `export { ... }` / `export const|function` name that looks like a component or a hook
-      const names = [...source.matchAll(/^export\s+(?:\{([^}]*)\}|(?:const|function)\s+(\w+))/gm)]
-        .flatMap((m) => (m[1] ? m[1].split(',').map((part) => part.trim().split(/\s+as\s+/).pop() ?? '') : [m[2]]))
-        .map((name) => name.replace(/^type\s+/, '').trim())
-        .filter((name) => /^(Ab[A-Z]\w*|useAb\w+)$/.test(name) && !/(Props|Item|Option|Section|Group|Snap|Tier|Side|Scope)$/.test(name));
-      return [...new Set(names)];
-    } catch { /* 🤷 try the next entry file */ }
-  }
-  return [];
+  // 🧭 callers still pass the app root; the list no longer depends on it
+  void root;
+  // 📦 a copy, so a caller cannot edit the table
+  return [...AB_PACKAGE_SYMBOLS[id]];
 }

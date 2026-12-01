@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.34](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.33...v0.2.34) (2026-12-01)
+
+* :bug: Fix the production 404 page, which crashed with "This page couldn't load" because the shell read each Ab package version from disk and that file is not in the Vercel trace
+* :bug: Bundle each package's root-index symbols, so the 404 search drawer still lists them when those index files are not on disk
+
 ### [0.2.33](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.32...v0.2.33) (2026-12-01)
 
 * :fire: Remove the expired ab-nextjs-hooks 0.1.9 release-age pin (published 2026-11-22 01:30:22.769 Paris, safe to drop at or after 2026-11-23 01:30:22.769 Paris)

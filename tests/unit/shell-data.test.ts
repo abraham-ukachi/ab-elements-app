@@ -54,7 +54,7 @@ import { describe, expect, it } from 'vitest';
 
 // import the data under test
 import { BOTTOM_TABS, SIDEBAR_SECTIONS, TOP_LINKS, readyNavSections } from '@/lib/nav';
-import { AB_PACKAGE_IDS, getAbPackages, toVersionLabel } from '@/lib/packages';
+import { AB_PACKAGE_IDS, getAbPackageSymbols, getAbPackages, parseAbPackageIndex, readAbPackageIndex, toVersionLabel } from '@/lib/packages';
 import { AB_SIDEBAR_RAIL_KEY, parseSidebarRail } from '@/lib/sidebar-rail';
 
 
@@ -108,6 +108,14 @@ describe('lib/packages 📦', () => {
       const installed = JSON.parse(readFileSync(join(process.cwd(), 'node_modules', pkg.name, 'package.json'), 'utf8'));
       expect(pkg.version, pkg.name).toBe(installed.version);
       expect(pkg.versionLabel, pkg.name).toMatch(/^v\d+\.\d+\.x$/);
+    }
+  });
+
+  it('the bundled symbol table matches each package root index 🔎', () => {
+    // 📖 a fresh parse of the installed index. The bundled table must not drift from it.
+    for (const id of AB_PACKAGE_IDS) {
+      const live = parseAbPackageIndex(readAbPackageIndex(id));
+      expect(getAbPackageSymbols(id), id).toEqual(live);
     }
   });
 });
