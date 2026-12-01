@@ -43,13 +43,25 @@
 */
 
 
-// 📦 The package data of Home's cards & the sidebar badges (0.2.23 scaffolding): read at build time from each
-// INSTALLED package's own `package.json` (`name`, `version`, `description`), so the version chips are always real (D22).
-// Server/build only (it reads node_modules): a missing package fails the build, there's no runtime fetch (§1.4).
+// 📦 The package data of Home's cards & the sidebar badges (0.2.23 scaffolding): the installed
+// `package.json` of each Ab package (`name`, `version`, `description`), so the version chips are always real (D22).
+// 🚨 The 404 shell calls this on every request. A `readFileSync` of `node_modules/.../package.json` is invisible to
+// Next's file trace, so the Vercel function does not ship those files and the 404 render throws ENOENT (React #441).
+// Static imports put the JSON in the server bundle instead. `installedAbVersion` and the symbol scan still read files
+// at build time for the prerendered pages.
 
 // import the file helpers from Node 📁
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+// 📦 the eight installed manifests, bundled with the server (not read from disk at request time)
+import fontsPkg from 'ab-nextjs-fonts/package.json' with { type: 'json' };
+import iconsPkg from 'ab-nextjs-icons/package.json' with { type: 'json' };
+import animationsPkg from 'ab-nextjs-animations/package.json' with { type: 'json' };
+import themePkg from 'ab-nextjs-theme/package.json' with { type: 'json' };
+import hooksPkg from 'ab-nextjs-hooks/package.json' with { type: 'json' };
+import corePkg from 'ab-nextjs-core/package.json' with { type: 'json' };
+import componentsPkg from 'ab-nextjs-components/package.json' with { type: 'json' };
+import i18nPkg from 'ab-nextjs-i18n/package.json' with { type: 'json' };
 
 
 // 🆔 the eight AbElements packages, in card order (D21: i18n included)
@@ -73,6 +85,21 @@ export type AbPackage = Readonly<{
 
 // 🧪 the packages the author marked as beta (fidelity spec, approved 20:10: Animations gets the `beta` chip)
 const BETA: readonly AbPackageId[] = ['animations'];
+
+// 📦 one installed manifest (`name`, `version`, `description`)
+type InstalledPackage = Readonly<{ name?: string; version?: string; description?: string }>;
+
+// 📦 the bundled manifests, keyed like `AB_PACKAGE_IDS` 🔤
+const INSTALLED: Record<AbPackageId, InstalledPackage> = {
+  fonts: fontsPkg, // 🔤
+  icons: iconsPkg, // 🔣
+  animations: animationsPkg, // 🎬
+  theme: themePkg, // 🎨
+  hooks: hooksPkg, // 🪝
+  core: corePkg, // 🧱
+  components: componentsPkg, // 🧩
+  i18n: i18nPkg, // 🌍
+};
 
 
 /**
@@ -98,11 +125,13 @@ export function toVersionLabel(version: string): string {
  * @returns { AbPackage[] }
  */
 export function getAbPackages(root: string = process.cwd()): AbPackage[] {
+  // 🧭 `root` stays in the signature for the search index. Versions no longer come from that directory.
+  void root;
   return AB_PACKAGE_IDS.map((id) => {
     // 📛 the npm name
     const name = `ab-nextjs-${id}`;
-    // 📖 its installed package.json (throws → the build fails 🚨)
-    const pkg = JSON.parse(readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8')) as { name?: string; version?: string; description?: string };
+    // 📦 the bundled manifest (no disk read: the 404 function does not ship node_modules files it only `readFileSync`s)
+    const pkg = INSTALLED[id];
     // 🔢 the installed version
     const version = String(pkg.version ?? '');
     // 📦 the card
