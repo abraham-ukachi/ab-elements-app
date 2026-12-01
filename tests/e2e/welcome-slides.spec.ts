@@ -151,13 +151,21 @@ test.describe('Welcome slides 🎞️', () => {
   test('the globe switches the locale and keeps `?s=` (keyboard) 🌍', async ({ page }) => {
     // start on s03 in English
     await openWelcome(page, 'en', 3);
-    // open the globe menu
-    await page.getByRole('button', { name: /^Language/ }).click();
-    // pick French with the keyboard (focus the item + Enter) ⌨️
+    // 🌐 the globe, then its menu
+    const globe = page.getByRole('button', { name: /^Language/ });
+    await expect(globe).toBeVisible(); // 👀 the trigger is on screen before we open it
+    await globe.click(); // 🖱️ open
+    // 🇬🇧 the checked item. The switcher focuses it on the next frame after open.
+    const english = page.getByRole('menuitemradio', { name: 'English' });
+    // 🇫🇷 the item Enter should activate
     const french = page.getByRole('menuitemradio', { name: 'Français' });
-    await expect(french).toBeVisible();
+    // ⏳ that frame has to land first. Focusing French before it does loses the race,
+    //    and Enter then stays on /welcome?s=3. `toBeFocused` retries until the frame has run.
+    await expect(english).toBeFocused();
+    // ⌨️ move to French, and don't press until that focus is the one the key will hit
     await french.focus();
-    await page.keyboard.press('Enter');
+    await expect(french).toBeFocused();
+    await page.keyboard.press('Enter'); // ⏎
 
     // expect the French Welcome, still on s03 🇫🇷
     await expect(page).toHaveURL(/\/fr\/welcome\?s=3$/);
