@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.35](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.34...v0.2.35) (2026-12-01)
+
+* :sparkles: Wire the search drawer to the per-locale index, fetched on first open and kept in memory
+* :sparkles: Group results by package, with general docs, guides and the changelog in a leading Docs group, plus match highlighting, an EN badge only on English fallback hits, and "Did you mean"
+* :lipstick: Show a searching state and an offline or retry panel instead of "No results" when the index cannot load
+* :wheelchair: Show the shortcut cap on every search field while the shell keeps the one Cmd/Ctrl+K listener
+* :white_check_mark: Test the lazy fetch, a hash result scrolling the main pane, and the shortcut on Home, docs, the changelog and the 404
+
 ### [0.2.34](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.33...v0.2.34) (2026-12-01)
 
 * :bug: Fix the production 404 page, which crashed with "This page couldn't load" because the shell read each Ab package version from disk and that file is not in the Vercel trace
