@@ -60,8 +60,8 @@ vi.mock('node:fs', () => ({
 
 // import the test helpers 🧪
 import { describe, expect, it } from 'vitest';
-// import the bundled package list 📦
-import { AB_PACKAGE_IDS, getAbPackages } from '@/lib/packages';
+// import the bundled package list and its exported names 📦
+import { AB_PACKAGE_IDS, getAbPackageSymbols, getAbPackages } from '@/lib/packages';
 
 
 describe('bundled Ab package versions 📦', () => {
@@ -74,5 +74,27 @@ describe('bundled Ab package versions 📦', () => {
     expect(packages.find((pkg) => pkg.id === 'components')?.version).toBe('0.8.0');
     // 🏷️ the chip is derived without opening the file
     expect(packages.find((pkg) => pkg.id === 'components')?.versionLabel).toBe('v0.8.x');
+  });
+
+  it('still lists exported symbols when the package index cannot be read 💥', () => {
+    // 🔎 the 404 search drawer groups these names. A traced function that readFileSync's
+    // `node_modules/ab-nextjs-*\/index.ts` gets ENOENT and used to return [] for every package.
+    const components = getAbPackageSymbols('components');
+    const hooks = getAbPackageSymbols('hooks');
+    const i18n = getAbPackageSymbols('i18n');
+    const animations = getAbPackageSymbols('animations');
+    // 🧩 known root-index exports, one package at a time
+    expect(components.length).toBeGreaterThan(0);
+    expect(components).toContain('AbButton');
+    expect(components).toContain('AbIcon');
+    expect(hooks.length).toBeGreaterThan(0);
+    expect(hooks).toContain('useAbHotkey');
+    expect(hooks).toContain('useAbTheme');
+    expect(i18n).toContain('useAbTranslations');
+    expect(animations).toContain('AbSlideStepDirection');
+    // 📭 fonts, icons, theme and core publish no Ab* / useAb* name from their root index
+    for (const id of ['fonts', 'icons', 'theme', 'core'] as const) {
+      expect(getAbPackageSymbols(id), id).toEqual([]);
+    }
   });
 });
