@@ -43,9 +43,13 @@
 */
 
 
-// ⌨️ hooks 0.1.9: the docs shell opens search on ⌘K / Ctrl+K, including while a text field is focused
-//    (`allowInInputs: true`). A bare key, Shift added to the combo, and the wrong platform modifier do not.
-//    The Welcome is outside the shell, so the same keys do nothing there. The 404 field still shows its key cap.
+// ⌨️ components 0.8.0 is platform-strict: ⌘K (Meta) on Apple, Ctrl+K everywhere else.
+//    The other modifier does not open search. The docs shell listens once (`allowInInputs: true`),
+//    including while a text field is focused. A bare key and Shift added to the combo do not.
+//    The bar fields pass `hotkey={false}` (no cap, no second listener). The 404 field shows the cap
+//    (`shortcut`) and does not listen (`hotkey={false}`), so one press opens search once.
+//    The Welcome is outside the shell, so the same keys do nothing there.
+//    These tests cover both platforms: the CI browser is non-Apple, and one block spoofs macOS.
 
 // import the test helpers and the page type from `@playwright/test` 🎭
 import { expect, test } from '@playwright/test';
@@ -103,6 +107,24 @@ async function focusProbe(page: Page, kind: Probe) {
 async function closeSearch(page: Page, name = 'Search') {
   await page.keyboard.press('Escape'); // ⎋
   await expect(searchDialog(page, name)).toBeHidden(); // 🚪
+}
+
+/**
+ * `spoofApple` - make hooks read this browser as macOS, before the next navigation 🍎
+ *
+ * `isAbApplePlatform` prefers `navigator.userAgentData.platform`, then `platform`.
+ * The CI browser is Linux, so Meta+K is only `mod+k` after this spoof. Call it before `openPage`.
+ *
+ * @param { Page } page - the Playwright page
+ * @returns { Promise<void> }
+ */
+async function spoofApple(page: Page): Promise<void> {
+  // 🍎 both hints, so a Chromium `userAgentData.platform` of "Linux" cannot win
+  await page.addInitScript(() => {
+    const hints = { platform: 'macOS', mobile: false, brands: [] }; // 🍎
+    Object.defineProperty(Navigator.prototype, 'userAgentData', { configurable: true, get: () => hints }); // 🆕
+    Object.defineProperty(Navigator.prototype, 'platform', { configurable: true, get: () => 'MacIntel' }); // 🖥️
+  });
 }
 
 
@@ -168,14 +190,17 @@ test.describe('the same shortcut on other screens 🌍', () => {
     await expect(probe).toHaveValue('bouton'); // ✍️
   });
 
-  test('the 404 still opens search from an input, and the field keeps its key cap', async ({ page }) => {
+  test('the 404 still opens search from an input, and the field keeps its Ctrl cap', async ({ page }) => {
     await openPage(page, '/nope'); // 🤷🏽‍♂️ the shell, plus the field that shows the cap
     const field = page.locator('#main').getByRole('button', { name: /Search docs/ });
     await expect(field.locator('kbd')).toBeVisible(); // ⌨️ the mock's key cap
+    await expect(field.locator('kbd')).toContainText('Ctrl'); // 🪟 this platform's cap, not ⌘
+    // ♿ one pair. The old trigger announced "Meta+K Control+K" on every platform.
+    await expect(field).toHaveAttribute('aria-keyshortcuts', 'Control+K');
     const probe = await focusProbe(page, 'input');
     await probe.fill('hooks'); // 🔤
-    await probe.press('Control+K'); // ⌃K
-    await expect(searchDialog(page)).toBeVisible(); // 🗄️
+    await probe.press('Control+K'); // ⌃K the shell's one listener
+    await expect(searchDialog(page)).toBeVisible(); // 🗄️ once
     await expect(probe).toHaveValue('hooks'); // ✍️
   });
 
@@ -184,5 +209,33 @@ test.describe('the same shortcut on other screens 🌍', () => {
     const probe = await focusProbe(page, 'input');
     await probe.press('Control+K'); // ⌃K
     await expect(searchDialog(page)).toHaveCount(0); // 🙅 no search drawer here
+  });
+});
+
+
+test.describe('the same shortcut on Apple 🍎', () => {
+  test('⌘K opens search from a text field, and Ctrl+K does not', async ({ page }) => {
+    await spoofApple(page); // 🍎 before navigation, so the listener binds Meta
+    await openPage(page, '/'); // 🏠
+    const probe = await focusProbe(page, 'input');
+    await probe.fill('theme'); // 🔤
+    await probe.press('Control+K'); // ⌃ not `mod+k` on Apple
+    await expect(searchDialog(page)).toBeHidden(); // 🙅
+    await probe.press('Meta+K'); // ⌘ the one handler
+    await expect(searchDialog(page)).toBeVisible(); // 🗄️ once
+    await expect(probe).toHaveValue('theme'); // ✍️ the combo did not type a "k"
+  });
+
+  test('the 404 cap is ⌘K, and one ⌘K opens search once', async ({ page }) => {
+    await spoofApple(page); // 🍎
+    await openPage(page, '/nope'); // 🤷🏽‍♂️
+    const field = page.locator('#main').getByRole('button', { name: /Search docs/ });
+    await expect(field.locator('kbd')).toContainText('⌘'); // 👀 the cap, without a second listener
+    await expect(field).toHaveAttribute('aria-keyshortcuts', 'Meta+K'); // ♿ this platform only
+    const probe = await focusProbe(page, 'input');
+    await probe.press('Meta+K'); // ⌘
+    await expect(searchDialog(page)).toBeVisible(); // 🗄️
+    await probe.press('Meta+K'); // ⌘ again, still one drawer
+    await expect(searchDialog(page)).toHaveCount(1); // 1️⃣ not a second dialog
   });
 });

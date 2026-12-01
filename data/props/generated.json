@@ -226,6 +226,16 @@
           "defaultSource": "comment"
         },
         {
+          "name": "restoreFocus",
+          "type": "boolean | (() => boolean) | undefined",
+          "description": "↩️ 0.8.0: send focus back on close at all (default true). A function is read AT close time, e.g. AbSearchDrawer skips it after a #hash result so the opener doesn't pull #main-content away from the new section.",
+          "default": {
+            "kind": "value",
+            "value": "true"
+          },
+          "defaultSource": "comment"
+        },
+        {
           "name": "closeIcon",
           "type": "ReactNode",
           "description": "✕ the close glyph (default a text ✕)",

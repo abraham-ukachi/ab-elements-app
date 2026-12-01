@@ -43,10 +43,12 @@
 */
 
 
-// ⌨️ The docs shell's one search shortcut (hooks 0.1.9, D49).
-//    `mod+k` is ⌘K on Apple and Ctrl+K everywhere else. The bar fields keep `hotkey={false}`
-//    so they show no key cap and register no second listener. This module only names the combo
-//    and the options; `DocsShell` is the one place that listens.
+// ⌨️ The docs shell's one search shortcut (hooks 0.1.9, components 0.8.0, D49).
+//    `mod+k` is ⌘K on Apple and Ctrl+K everywhere else, and only that platform's modifier matches.
+//    The bar fields keep `hotkey={false}` so they show no key cap and register no second listener.
+//    `shortcut={false}` no longer does that (0.8.0: `shortcut` is the cap, `hotkey` is the listener).
+//    The 404 field passes `shortcut` with `hotkey={false}`: the cap stays, this module's listener is the only one.
+//    This module only names the combo and the options; `DocsShell` is the one place that listens.
 
 // import the published combo and the options type from `ab-nextjs-hooks` 🪝
 import { AB_HOTKEY_SEARCH, type UseAbHotkeyOptions } from 'ab-nextjs-hooks/useAbHotkey';
@@ -58,9 +60,9 @@ export const DOCS_SEARCH_HOTKEY = AB_HOTKEY_SEARCH;
 // ✍️ explicit on purpose.
 //    hooks 0.1.9 fires a `mod` / Ctrl / Meta / Alt combo inside an input, a textarea, a select,
 //    `contenteditable` and `role="textbox"` by default, and stays silent there for a bare key
-//    or Shift alone. The 404 field's older listener (components 0.7.1) already opened search
-//    from anywhere, including a text field. `allowInInputs: true` keeps that choice written
-//    down, so a later default cannot drop ⌘K / Ctrl+K while someone is typing.
+//    or Shift alone. Search used to open from a text field on the 404 as well. `allowInInputs: true`
+//    keeps that choice on the shell's one listener, so a later default cannot drop ⌘K / Ctrl+K
+//    while someone is typing. The 404 field itself does not listen (`hotkey={false}`).
 //    A bare key is not bound here, so "/" and letters typed into a field stay characters. 🔤
 export const docsSearchHotkeyOptions = {
   allowInInputs: true, // ✍️ fire while typing

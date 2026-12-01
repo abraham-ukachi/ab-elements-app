@@ -276,7 +276,9 @@ export function DocsMainBar({ crumbs, asideToggle = true, mobileSearch = false }
           onLanguage={mobileSearch ? undefined : () => setOpen('settings')}
           // 🔎 404 mock: the 34px "Search" pill in the packaged search slot (components 0.3.2), right before the theme
           //    button; the pill carries its own invisible 44px hit area 👆
-          //    `hotkey={false}`: this pill does not listen and shows no key cap. The shell's one `useAbHotkey` does ⌨️
+          //    components 0.8.0 (D49): `hotkey` is the listener and `shortcut` only paints the cap.
+          //    `shortcut={false}` no longer silences the listener, so this pill passes `hotkey={false}`
+          //    (no second listener, no cap). The shell's one `useAbHotkey` owns ⌘K / Ctrl+K ⌨️
           search={mobileSearch ? <AbSearchTrigger size="sm" variant="field" label={labels.searchShort} onOpen={() => setOpen('search')} hotkey={false} /> : undefined}
           languageExpanded={open === 'settings'}
           labels={{ language: t('drawers.changeLanguage'), toDark: t('drawers.toDark'), toLight: t('drawers.toLight'), header: t('drawers.mobileHeader') }}
@@ -288,6 +290,7 @@ export function DocsMainBar({ crumbs, asideToggle = true, mobileSearch = false }
         <AbBreadcrumbs items={crumbs} label={labels.breadcrumbs} />
         <span className="grow" aria-hidden="true" />
         {/* 🔎 the field opens the search drawer. No key cap on the bar; the shell listens once ⌨️ */}
+        {/*    components 0.8.0: `hotkey={false}` keeps the listener off (`shortcut` would only hide the cap) */}
         <div className="w-[260px]"><AbSearchTrigger variant="field" label={labels.search} onOpen={() => setOpen('search')} hotkey={false} /></div>
         <AbLocaleSwitcher variant="icon" align="end" label={labels.language} current={locale} locales={locales} getHref={(code) => localizeAbPathname(pathname, code, abI18nConfig)} />
         <ThemePill />
@@ -324,7 +327,8 @@ function ShellBar({ topLinks }: Readonly<{ topLinks: { href: string; label: stri
       moreMenu={false} // 🚫 no `⋮`
       brand={<AbLink href="/" aria-label={labels.brand}><AbLogo wordmark alt="" size={22} /></AbLink>}
       // 🔎 the 300 / 360 field opens the search drawer (drawer spec §4: no shortcut hint on the bar).
-      //    The shell's one `useAbHotkey` is the listener; this field does not register another ⌨️
+      //    components 0.8.0: `hotkey={false}` is what turns the listener off. `shortcut` is display-only
+      //    and defaults to that listener, so this field shows no cap and registers no second handler ⌨️
       search={<AbSearchTrigger variant="field" label={labels.search} onOpen={() => setOpen('search')} hotkey={false} />}
       nav={topLinks}
       labels={{ nav: labels.nav, more: labels.more }}
@@ -355,9 +359,11 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
   // 🗄️ the open drawer (one at a time)
   const [open, setOpen] = useState<OpenDrawer>('');
   const close = useCallback(() => setOpen(''), []);
-  // ⌨️ ONE listener for every page in this shell (Home, docs, the 404). ⌘K on Apple, Ctrl+K elsewhere.
+  // ⌨️ ONE listener for every page in this shell (Home, docs, the 404). ⌘K on Apple, Ctrl+K elsewhere
+  //    (components 0.8.0 is platform-strict: the other modifier does not open search).
   //    `allowInInputs: true` is explicit (hooks 0.1.9): the combo still opens search while a text field
-  //    is focused, which is what the 404 field's older listener already did. A bare key is not bound.
+  //    is focused. The bar fields and the 404 field pass `hotkey={false}`, so this call is the only handler.
+  //    A bare key is not bound.
   useAbHotkey(DOCS_SEARCH_HOTKEY, () => setOpen('search'), docsSearchHotkeyOptions);
   // 🌐 the drawer strings
   const t = useAbTranslations('Shell');

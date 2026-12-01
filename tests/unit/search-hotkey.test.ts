@@ -55,6 +55,8 @@ import { describe, expect, it } from 'vitest';
 // import the published decision helpers 🪝
 import {
   allowsAbHotkeyInInputs,
+  formatAbHotkey,
+  getAbHotkeyAriaKeyshortcuts,
   isAbEditableTarget,
   matchAbHotkey,
 } from 'ab-nextjs-hooks/useAbHotkey';
@@ -132,11 +134,24 @@ describe('search hotkey options ⌨️', () => {
     expect(quiet).toHaveLength(3);
   });
 
-  it('the 404 field still shows its key cap', () => {
-    // ⌨️ components 0.7.1 shows the cap only while that field listens. The shell option is the explicit one.
+  it('the 404 field shows its key cap and does not listen', () => {
+    // 👀 components 0.8.0: `shortcut` paints the cap, `hotkey={false}` leaves the shell as the only listener.
+    //    The shell option stays explicit (`allowInInputs: true`) in the field's note.
     const field = read('components/app/not-found/islands.tsx');
     expect(field).toContain('allowInInputs: true');
-    expect(field).toContain('hotkey />');
+    expect(field).toContain('shortcut hotkey={false}');
+    // 🚫 the old boolean `hotkey` tied the cap to a second listener
+    expect(field).not.toContain('hotkey />');
+    expect(field).not.toContain('hotkey={true}');
+  });
+
+  it('names only the platform modifier (⌘ on Apple, Ctrl elsewhere)', () => {
+    // ♿ components 0.8.0: `aria-keyshortcuts` is one pair, not "Meta+K Control+K" on every platform
+    expect(getAbHotkeyAriaKeyshortcuts(DOCS_SEARCH_HOTKEY, 'apple')).toBe('Meta+K');
+    expect(getAbHotkeyAriaKeyshortcuts(DOCS_SEARCH_HOTKEY, 'other')).toBe('Control+K');
+    // 🏷️ the visible cap follows the same split
+    expect(formatAbHotkey(DOCS_SEARCH_HOTKEY, 'apple')).toBe('⌘K');
+    expect(formatAbHotkey(DOCS_SEARCH_HOTKEY, 'other')).toBe('Ctrl+K');
   });
 });
 
