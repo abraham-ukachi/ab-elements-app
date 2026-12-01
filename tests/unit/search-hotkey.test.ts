@@ -128,10 +128,12 @@ describe('search hotkey options ⌨️', () => {
     // ⌨️ one call, with the shared options object (so the flag cannot be omitted at the call)
     expect(shell).toContain("useAbHotkey(DOCS_SEARCH_HOTKEY, () => setOpen('search'), docsSearchHotkeyOptions)");
     expect(shell.match(/useAbHotkey\(/g)).toHaveLength(1);
-    // 🔎 three triggers, each with the listener off (no second listener, no key cap on the bars).
-    //    The `>` inside `() =>` is why this is a line scan, not one `[^>]*` match.
+    // 🔎 one shared field. The listener is off and the cap is on (D49: every trigger shows the shortcut).
+    //    The app bar, the tablet bar and the 404 mobile pill all render this one field.
     const quiet = shell.split('\n').filter((line) => line.includes('<AbSearchTrigger') && line.includes('hotkey={false}'));
-    expect(quiet).toHaveLength(3);
+    expect(quiet).toHaveLength(1);
+    expect(quiet[0]).toContain('shortcut');
+    expect(shell.match(/<SearchField\b/g)).toHaveLength(3);
   });
 
   it('the 404 field shows its key cap and does not listen', () => {

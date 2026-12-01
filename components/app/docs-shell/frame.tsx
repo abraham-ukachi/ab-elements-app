@@ -64,7 +64,7 @@ import abI18nConfig from '@/i18n/config';
 import DocsShell from '@/components/app/docs-shell';
 // import the nav & package data 🗂️📦
 import { BOTTOM_TABS, SIDEBAR_HOME, SIDEBAR_SECTIONS, TOP_LINKS, readyNavSections } from '@/lib/nav';
-import { getAbPackages, getAbPackageSymbols } from '@/lib/packages';
+import { getAbPackages } from '@/lib/packages';
 import { PACKAGE_ICONS, SHELL_ICONS } from '@/lib/shell-icons';
 // import the packaged, server-safe icon registration (components 0.1.13) 🔣
 import AbIconRegistrar from 'ab-nextjs-components/ab-icon/registrar';
@@ -97,8 +97,6 @@ export default async function DocsShellFrame({ locale, children }: DocsShellFram
   const t = await getAbTranslations({ locale: lang, namespace: 'Shell' });
   // the theme labels still live in `Welcome.theme` (D30 moves them to `Common` later) 🌗
   const tw = await getAbTranslations({ locale: lang, namespace: 'Welcome' });
-  // the package one-liners (the search drawer's descriptions) live in `Home.packages` 📦
-  const th = await getAbTranslations({ locale: lang, namespace: 'Home' });
   // 🔑 lib/nav keys are plain strings (checked by tests/unit/shell-data.test.ts), so widen them once
   const tk = (key: string): string => t(key as Parameters<typeof t>[0]);
   // 📦 the installed packages (real versions, D22)
@@ -144,13 +142,6 @@ export default async function DocsShellFrame({ locale, children }: DocsShellFram
         bottomTabs={BOTTOM_TABS.map((tab) => ('kind' in tab
           ? { kind: 'button' as const, id: tab.id, icon: tab.icon ?? 'search', label: tk(tab.label) }
           : { kind: 'link' as const, href: tab.href, icon: tab.icon ?? 'home', label: tk(tab.label) }))}
-        // 🔎 what the search drawer searches (the 8 packages + the sidebar pages), already translated
-        searchIndex={{
-          packages: packages.map((pkg) => ({ id: pkg.id, href: `/#package-${pkg.id}`, title: pkg.title, name: pkg.name, description: th(`packages.${pkg.id}.desc`), meta: pkg.versionLabel, icon: PACKAGE_ICONS[pkg.id] })),
-          // 🧩 the exported components & hooks, grouped by package ("button" → AbButton · ab-nextjs-components)
-          symbols: packages.map((pkg) => ({ id: pkg.id, label: pkg.title, meta: pkg.name, items: getAbPackageSymbols(pkg.id).map((symbol) => ({ id: `${pkg.id}-${symbol}`, href: `/#package-${pkg.id}`, title: symbol, meta: pkg.versionLabel, icon: PACKAGE_ICONS[pkg.id] })) })),
-          pages: sections.filter((section) => section.id !== 'packages').flatMap((section) => section.items.map((item) => ({ id: `page-${item.href}`, href: item.href, title: item.label, icon: item.icon }))),
-        }}
         labels={{
           brand: t('brandLabel'), nav: t('nav.primary'), more: t('nav.more'), sidebar: t('sidebar.label'),
           collapse: t('sidebar.collapse'), expand: t('sidebar.expand'), version, bottomBar: t('bottomBar.label'),

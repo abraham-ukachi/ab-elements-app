@@ -140,7 +140,7 @@ export default async function NotFoundView({ locale }: NotFoundViewProps): Promi
               actions={
                 <div className="flex w-full max-w-[440px] flex-col items-stretch gap-3">
                   {/* 🔎 the big field (AbSearchTrigger size="lg") opens the search drawer */}
-                  <NotFoundSearch label={t('search')} />
+                  <NotFoundSearch label={t('search')} locale={locale} />
                   {/* 🔘 the two actions: stacked full width on mobile (fr / es labels never wrap 🌍; `!` beats the unlayered button CSS), side by side from 768 */}
                   <div className="flex flex-col gap-3 min-[768px]:flex-row min-[768px]:justify-center [&>*]:whitespace-nowrap max-[767px]:[&>*]:w-full! max-[767px]:[&>*]:justify-center!">
                     {/* ⬅️ Back to home (the bronze, filled one) */}
