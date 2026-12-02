@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.36](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.35...v0.2.36) (2026-12-02)
+
+* :arrow_up: Use ab-nextjs-components 0.8.1 (published 2026-12-02 04:31:43.818 Paris), with an exact release-age pin that expires 2026-12-03 04:31:43.818 Paris
+* :memo: Leave AbSlider unwired, and list it in the bundled symbol table so the 404 search still matches the package index. The search drawer and the nav drawer keep working with the drawer's drag fixes and the coarser touch targets
+
 ### [0.2.35](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.34...v0.2.35) (2026-12-01)
 
 * :sparkles: Wire the search drawer to the per-locale index, fetched on first open and kept in memory
