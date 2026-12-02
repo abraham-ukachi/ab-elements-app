@@ -49,8 +49,9 @@
 *       animations 0.2.6, icons 0.2.8 and hooks 0.1.8. i18n 0.1.0 was never pinned. 🌍
 *       Each of those pins had three cases (exact version, locked version, still in date).
 *       ⌨️ hooks 0.1.9 used seconds too and was removed after 01:30:22.769 Paris
-*       on 2026-11-23 (24h after 2026-11-22T00:30:22.769Z). With the list gone,
-*       only the empty-list guard remains.
+*       on 2026-11-23 (24h after 2026-11-22T00:30:22.769Z).
+*       🧩 components 0.8.1 is pinned until 2026-12-03 04:31:43.818 Paris
+*       (24h after 2026-12-02T03:31:43.818Z). No older components pin was left in the list.
 */
 
 import { readFileSync } from 'node:fs'; // 📂

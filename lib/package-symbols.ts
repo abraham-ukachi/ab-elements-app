@@ -135,6 +135,7 @@ export const AB_PACKAGE_SYMBOLS = {
     'AbButton', // 📦
     'AbIconButton', // 📦
     'AbInput', // 📦
+    'AbSlider', // 📦
     'AbBalloon', // 📦
     'AbAvatar', // 📦
     'AbTab', // 📦
