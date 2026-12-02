@@ -80,7 +80,7 @@ import AbBreadcrumbs, { type AbBreadcrumbItem } from 'ab-nextjs-components/ab-br
 import AbMobileHeader from 'ab-nextjs-components/ab-mobile-header';
 import AbSettingsDrawer, { type AbSettingsTheme } from 'ab-nextjs-components/ab-settings-drawer';
 import AbNavDrawer from 'ab-nextjs-components/ab-nav-drawer';
-import AbSearchDrawer, { type AbSearchDrawerGroup } from 'ab-nextjs-components/ab-search-drawer';
+import AbSearchDrawer from 'ab-nextjs-components/ab-search-drawer';
 import { useAbEdgeSwipe } from 'ab-nextjs-components/ab-drawer';
 // import the client icon registry + the Settings drawer's `settings` glyph (it isn't in AbIcon's built-in set) 🗂️⚙️
 import { registerAbIcons } from 'ab-nextjs-components/ab-icon';
@@ -103,6 +103,10 @@ import abI18nConfig from '@/i18n/config';
 import { useSidebarRail } from '@/lib/sidebar-rail';
 // import the shell's one search combo and its explicit input policy ⌨️
 import { DOCS_SEARCH_HOTKEY, docsSearchHotkeyOptions } from '@/lib/search-hotkey';
+// import the lazy index client (fetch on first open; zbsearch stays in a later chunk) 🔎
+import { querySearchHits, suggestCachedSearch, toSearchGroups, warmSearchIndex } from '@/lib/search-client';
+// import the main-pane scroll for a `#hash` result 📜
+import { scrollSearchHit } from '@/lib/search-scroll';
 // import the repo URL (the GitHub button) 🐙
 import { GITHUB_URL } from '@/lib/nav';
 
@@ -115,12 +119,6 @@ export type DocsShellLabels = Readonly<{
   theme: { group: string; light: string; dark: string; system: string };
 }>;
 
-// 🔎 one searchable entry (a package or a sidebar page), already translated
-export type DocsSearchEntry = Readonly<{ id: string; href: string; title: string; name?: string; description?: string; meta?: string; icon?: string }>;
-
-// 🧩 one package's exported components & hooks (a search group)
-export type DocsSearchSymbols = Readonly<{ id: string; label: string; meta?: string; items: readonly DocsSearchEntry[] }>;
-
 // 🧾 the props of `DocsShell`
 export type DocsShellProps = Readonly<{
   locale: string; // 🌍 the current locale
@@ -129,7 +127,6 @@ export type DocsShellProps = Readonly<{
   sections: AbSidebarSection[]; // 🗂️ resolved sidebar sections (lib/nav + lib/packages)
   topLinks: { href: string; label: string }[]; // 🔝 ready app-bar links (D26)
   bottomTabs: AbNavbarItem[]; // 📱 bottom-bar items (the `search` & `profile` buttons are wired here)
-  searchIndex: Readonly<{ packages: readonly DocsSearchEntry[]; symbols: readonly DocsSearchSymbols[]; pages: readonly DocsSearchEntry[] }>; // 🔎
   children: ReactNode; // 📄 the page (AbMainLayout + AbAsideLayout)
 }>;
 
@@ -190,23 +187,26 @@ function useIsMobile(): boolean {
 
 
 /**
- * `editDistance` - Levenshtein distance, for the search drawer's "Did you mean …?" 💡
+ * `SearchField` - one `AbSearchTrigger` that shows the cap and does not listen 🔎
  *
- * @param { string } a - one word
- * @param { string } b - the other
- * @returns { number }
+ * components 0.8.0 (D49): `shortcut` paints ⌘K / Ctrl+K, `hotkey={false}` leaves the shell's
+ * one `useAbHotkey` as the only handler. Hover and focus start the locale fetch early.
+ *
+ * @param { { label: string; size?: 'md' | 'sm' | 'lg' } } props
+ * @returns { ReactElement }
  */
-function editDistance(a: string, b: string): number {
-  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    let prev = row[0]; row[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const keep = row[j];
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-      prev = keep;
-    }
-  }
-  return row[b.length];
+function SearchField({ label, size }: Readonly<{ label: string; size?: 'md' | 'sm' | 'lg' }>) {
+  // 🧠 the shell (locale + the one drawer state)
+  const { locale, setOpen } = useShell();
+  // 🔥 start `/api/search/<locale>` before the drawer opens
+  const warm = () => warmSearchIndex(locale);
+  // return the field. `contents` keeps the bar's layout; the events bubble from the button.
+  return (
+    <span className="contents" onPointerEnter={warm} onFocus={warm}>
+      {/* ⌨️ cap on, listener off */}
+      <AbSearchTrigger variant="field" size={size} label={label} onOpen={() => setOpen('search')} shortcut hotkey={false} />
+    </span>
+  );
 }
 
 
@@ -276,10 +276,8 @@ export function DocsMainBar({ crumbs, asideToggle = true, mobileSearch = false }
           onLanguage={mobileSearch ? undefined : () => setOpen('settings')}
           // 🔎 404 mock: the 34px "Search" pill in the packaged search slot (components 0.3.2), right before the theme
           //    button; the pill carries its own invisible 44px hit area 👆
-          //    components 0.8.0 (D49): `hotkey` is the listener and `shortcut` only paints the cap.
-          //    `shortcut={false}` no longer silences the listener, so this pill passes `hotkey={false}`
-          //    (no second listener, no cap). The shell's one `useAbHotkey` owns ⌘K / Ctrl+K ⌨️
-          search={mobileSearch ? <AbSearchTrigger size="sm" variant="field" label={labels.searchShort} onOpen={() => setOpen('search')} hotkey={false} /> : undefined}
+          //    components 0.8.0 (D49): `shortcut` paints the cap, `hotkey={false}` leaves the shell as the only listener ⌨️
+          search={mobileSearch ? <SearchField size="sm" label={labels.searchShort} /> : undefined}
           languageExpanded={open === 'settings'}
           labels={{ language: t('drawers.changeLanguage'), toDark: t('drawers.toDark'), toLight: t('drawers.toLight'), header: t('drawers.mobileHeader') }}
         />
@@ -289,9 +287,8 @@ export function DocsMainBar({ crumbs, asideToggle = true, mobileSearch = false }
         {/* 🍞 Home (no "Docs" crumb) */}
         <AbBreadcrumbs items={crumbs} label={labels.breadcrumbs} />
         <span className="grow" aria-hidden="true" />
-        {/* 🔎 the field opens the search drawer. No key cap on the bar; the shell listens once ⌨️ */}
-        {/*    components 0.8.0: `hotkey={false}` keeps the listener off (`shortcut` would only hide the cap) */}
-        <div className="w-[260px]"><AbSearchTrigger variant="field" label={labels.search} onOpen={() => setOpen('search')} hotkey={false} /></div>
+        {/* 🔎 the field opens the search drawer and shows the cap. The shell listens once ⌨️ */}
+        <div className="w-[260px]"><SearchField label={labels.search} /></div>
         <AbLocaleSwitcher variant="icon" align="end" label={labels.language} current={locale} locales={locales} getHref={(code) => localizeAbPathname(pathname, code, abI18nConfig)} />
         <ThemePill />
         <AbIconButton icon="github" iconSize={20} label={labels.github} href={GITHUB_URL} />
@@ -317,7 +314,7 @@ registerAbIcons({ settings, brightness_auto });
  */
 function ShellBar({ topLinks }: Readonly<{ topLinks: { href: string; label: string }[] }>) {
   // 🧠 the shell
-  const { labels, locale, locales, setOpen } = useShell();
+  const { labels, locale, locales } = useShell();
   // 🧭 the locale-free path, for the globe menu's other-locale hrefs
   const pathname = usePathname();
   return (
@@ -326,10 +323,9 @@ function ShellBar({ topLinks }: Readonly<{ topLinks: { href: string; label: stri
       divider // ➖ the 1×20 rule before GitHub
       moreMenu={false} // 🚫 no `⋮`
       brand={<AbLink href="/" aria-label={labels.brand}><AbLogo wordmark alt="" size={22} /></AbLink>}
-      // 🔎 the 300 / 360 field opens the search drawer (drawer spec §4: no shortcut hint on the bar).
-      //    components 0.8.0: `hotkey={false}` is what turns the listener off. `shortcut` is display-only
-      //    and defaults to that listener, so this field shows no cap and registers no second handler ⌨️
-      search={<AbSearchTrigger variant="field" label={labels.search} onOpen={() => setOpen('search')} hotkey={false} />}
+      // 🔎 the 300 / 360 field opens the search drawer and shows the cap (D49).
+      //    `hotkey={false}` is what turns the listener off. `shortcut` only paints ⌘K / Ctrl+K ⌨️
+      search={<SearchField label={labels.search} />}
       nav={topLinks}
       labels={{ nav: labels.nav, more: labels.more }}
       // 🎯 spec order: [nav] · divider · GitHub · globe · theme pill
@@ -351,7 +347,7 @@ function ShellBar({ topLinks }: Readonly<{ topLinks: { href: string; label: stri
  * @param { DocsShellProps } props - see `DocsShellProps`
  * @returns { ReactElement }
  */
-export default function DocsShell({ locale, labels, locales, sections, topLinks, bottomTabs, searchIndex, children }: DocsShellProps) {
+export default function DocsShell({ locale, labels, locales, sections, topLinks, bottomTabs, children }: DocsShellProps) {
   // 🗂️ the persisted rail (false = expanded, also the SSR / JS-off state)
   const [rail, setRail] = useSidebarRail();
   // 🌗 ONE theme engine for the pill, the mobile icon & Settings
@@ -365,6 +361,20 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
   //    is focused. The bar fields and the 404 field pass `hotkey={false}`, so this call is the only handler.
   //    A bare key is not bound.
   useAbHotkey(DOCS_SEARCH_HOTKEY, () => setOpen('search'), docsSearchHotkeyOptions);
+  // 🔥 warm the locale snapshot on idle, so the first keystroke often finds it already cached
+  useEffect(() => {
+    // 🔥 the fetch (a failure is not cached; the drawer shows it on the next query)
+    const warm = () => warmSearchIndex(locale);
+    // 💤 idle when the browser offers it, else a short timeout
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(warm); // 💤
+      return () => cancelIdleCallback(id); // 🧹
+    }
+    // ⏱️
+    const id = setTimeout(warm, 300);
+    // 🧹
+    return () => clearTimeout(id);
+  }, [locale]);
   // 🌐 the drawer strings
   const t = useAbTranslations('Shell');
   // 🧭 locale switch = same page, other locale (a plain router: the path is already prefixed)
@@ -398,26 +408,18 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
     items: section.items.map((item) => ({ href: item.href, label: String(item.label ?? ''), icon: item.icon, meta: typeof item.badge === 'string' ? item.badge : undefined })),
   })), [sections]);
 
-  // 🔎 search: packages first, then pages; title, `ab-nextjs-*` name or one-liner contains the query
-  const search = useCallback((query: string): AbSearchDrawerGroup[] => {
-    const q = query.trim().toLowerCase();
-    const hit = (entry: DocsSearchEntry) => [entry.title, entry.name, entry.description].some((text) => text?.toLowerCase().includes(q));
-    const groups: AbSearchDrawerGroup[] = [
-      // 🧩 one group per package (drawer spec §4: results grouped by package)
-      ...searchIndex.symbols.map((group) => ({ id: group.id, label: group.label, meta: group.meta, items: group.items.filter(hit) })),
-      { id: 'packages', label: t('drawers.packagesGroup'), items: searchIndex.packages.filter(hit) },
-      { id: 'pages', label: t('drawers.sidebarGroup'), items: searchIndex.pages.filter(hit) },
-    ];
-    return groups.filter((group) => group.items.length > 0);
-  }, [searchIndex, t]);
-  // 💡 "Did you mean …?": the closest package / page title within 2 edits
-  const suggest = useCallback((query: string): string | null => {
-    const q = query.trim().toLowerCase();
-    const best = [...searchIndex.symbols.flatMap((group) => group.items), ...searchIndex.packages, ...searchIndex.pages]
-      .map((entry) => ({ title: entry.title, d: Math.min(editDistance(q, entry.title.toLowerCase()), editDistance(q, entry.title.toLowerCase().replace(/^(ab|useab)/, ''))) }))
-      .sort((a, b) => a.d - b.d)[0];
-    return best && best.d > 0 && best.d <= 2 ? best.title : null;
-  }, [searchIndex]);
+  // 🔎 the index: async, so the drawer shows "Searching…" (aria-busy) and, on failure, offline / retry
+  const search = useCallback(async (query: string) => {
+    // 📄 hits from the cached snapshot (this fetch rejects when offline; it is never an empty success)
+    const hits = await querySearchHits(locale, query);
+    // 📦 one group per package. General docs, guides, and the changelog share a leading Docs group.
+    //    `EN` only on a leftover fallback row.
+    return toSearchGroups(hits, t('drawers.docsGroup'), { badge: 'EN', badgeLabel: t('drawers.englishOnly') }); // 🏳️
+  }, [locale, t]);
+  // 💡 "Did you mean …?": the snapshot's dictionary, only after a successful load
+  const suggest = useCallback((query: string): string | null => suggestCachedSearch(locale, query), [locale]);
+  // 📜 a `#hash` result scrolls `#main-content` (the document stays at 0). The link is still AbLink.
+  const onOpenResult = useCallback((item: { href: string }) => { scrollSearchHit(item.href); }, []);
 
   // return the shell
   return (
@@ -495,11 +497,14 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
             onClose={close}
             search={search}
             suggest={suggest}
+            onOpenResult={onOpenResult}
             labels={{
               title: t('drawers.search'), close: t('drawers.closeSearch'), placeholder: t('drawers.searchPlaceholder'),
               clear: t('drawers.clearSearch'), recent: t('drawers.recent'), remove: (term) => t('drawers.remove', { term }),
               results: (count) => t('drawers.results', { count }), noResults: t('drawers.noResults'),
               noResultsFor: (query) => t('drawers.noResultsFor', { query }), hint: t('drawers.hint'), didYouMean: t('drawers.didYouMean'),
+              loading: t('drawers.loading'), offlineTitle: t('drawers.offlineTitle'), offlineHint: t('drawers.offlineHint'),
+              errorTitle: t('drawers.errorTitle'), errorHint: t('drawers.errorHint'), retry: t('drawers.retry'),
             }}
           />
         </AbPageProvider>

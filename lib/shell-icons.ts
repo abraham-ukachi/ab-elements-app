@@ -50,6 +50,9 @@
 
 // import the svg data type from `ab-nextjs-components` 🧾
 import type { AbIconSvgData } from 'ab-nextjs-components/ab-icon';
+// 🔣 the package icon names live in their own module so the search client can share them 🗂️
+import { PACKAGE_ICONS } from './package-icons.ts';
+export { PACKAGE_ICONS };
 
 // import every shell icon from `ab-nextjs-icons` (0.2.4: outlined + filled) 🎨
 import home from 'ab-nextjs-icons/ab-icons/icons/home';
@@ -78,18 +81,6 @@ import keyboardDoubleArrowRight from 'ab-nextjs-icons/ab-icons/icons/keyboard_do
 import arrowForward from 'ab-nextjs-icons/ab-icons/icons/arrow_forward';
 import northEast from 'ab-nextjs-icons/ab-icons/icons/north_east';
 
-
-// 📦 the AbIcons name of each package row / card 🗂️
-export const PACKAGE_ICONS: Record<string, string> = {
-  core: 'dashboard_customize', // 🧱
-  components: 'widgets', // 🧩
-  theme: 'palette', // 🎨
-  icons: 'interests', // 🔣
-  fonts: 'match_case', // 🔤
-  animations: 'animation', // 🎞️
-  hooks: 'webhook', // 🪝
-  i18n: 'translate', // 🌍
-};
 
 // 🗂️ every icon to register, by AbIcons name (passed to AbIconRegistrar) 🔣
 export const SHELL_ICONS: Record<string, AbIconSvgData> = {

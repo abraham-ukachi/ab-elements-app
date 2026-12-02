@@ -47,7 +47,7 @@
 //    Every English MDX page is present in fr / es / ru. `contentLocale` and `isFallback` come from whether
 //    `content/docs/<locale>/<file>` exists, so a translation drops the English badge with no code change 🏳️.
 //    Also indexed: the 8 package cards, exported symbols, prop names and types, and `/changelog` version anchors.
-//    No icon rows. The later drawer (Cmd/Ctrl+K included) calls `openSearchSnapshot` and searches; this file does not render UI.
+//    No icon rows. The drawer (0.2.35) fetches the file and calls `openSearchSnapshot`; this file does not render UI.
 
 // import the filesystem helpers 📁
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -57,10 +57,12 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 // import gzip (the size gate measures the compressed file) 💨
 import { gzipSync } from 'node:zlib';
-// import zbsearch (the engine already shipped inside fumadocs-core; pinned here so the app can import it) 🔎
-import { create, insert, load, save } from 'zbsearch';
-// import the snapshot type 📦
-import type { RawData } from 'zbsearch';
+// import zbsearch (insert + save at build time; the client opens the file through `search-engine`) 🔎
+import { create, insert, save } from 'zbsearch';
+// import the shared schema (the opener is re-exported so callers keep one import path) 🔎
+import { SEARCH_CREATE } from './search-engine.ts';
+// re-export the opener and the schema 🔎
+export { openSearchSnapshot, SEARCH_SCHEMA } from './search-engine.ts';
 // import the record shape and the on-disk path 🧾
 import {
   SEARCH_DIR,
@@ -86,34 +88,6 @@ import { getAbPackageSymbols, getAbPackages, type AbPackage } from './packages.t
 // import the parsed changelogs (the same anchors the page renders) 📜
 import { loadChangelogs, type ChangelogDocument } from './changelog.ts';
 
-
-// 🧾 zbsearch schema. Full text is title, section, description, content and identifiers (all `string`).
-//    A heading row leaves `description` empty, so the page lede is not tokenized once per heading.
-//    id, url, group, record type, package name, kind, status and content locale are enums: each value stays
-//    one token, out of the word index. Sorting stays off: hits come back by score, and the sorter's copy
-//    of every string blew the gzip budget.
-export const SEARCH_SCHEMA = {
-  id: 'enum', // 🆔 exact id, not tokenized
-  url: 'enum', // 🔗 exact path, not tokenized
-  title: 'string', // 🏷️
-  section: 'string', // 🧭 breadcrumb (tokenized; short)
-  description: 'string', // 📝 lede, only filled on page and package rows so it is not repeated per heading
-  content: 'string', // 📄 excerpt, prop type, changelog note
-  group: 'enum', // 📦
-  recordType: 'enum', // 🏷️
-  packageName: 'enum', // 📛 exact package name (also listed in `identifiers`)
-  kind: 'enum', // 🖥️
-  status: 'enum', // 🚦
-  contentLocale: 'enum', // 🏳️
-  isFallback: 'boolean', // 🏳️
-  identifiers: 'string', // 🧩
-} as const;
-
-// 🚫 no sort tables (score order is enough, and the tables were most of the gzip)
-const SEARCH_CREATE = {
-  schema: SEARCH_SCHEMA,
-  sort: { enabled: false },
-} as const;
 
 // 🔢 the schema version written into every file
 const SCHEMA_VERSION = 1 as const;
@@ -878,28 +852,8 @@ export function buildSearchFile(root: string, locale: AppLocale, records: readon
 }
 
 
-/**
- * `openSearchSnapshot` - a database a later client can `search`, from a saved snapshot 🔎
- *
- * The tokenizer is not inside the snapshot. Pass the same locale the file was built for.
- * Cmd/Ctrl+K can call this after fetching `/api/search/<locale>`; the opener does not matter.
- *
- * @param { AppLocale } locale
- * @param { RawData } raw - `file.snapshot`
- * @returns the zbsearch database
- */
-export function openSearchSnapshot(locale: AppLocale, raw: RawData) {
-  // 🔎 the same schema, sorter and tokenizer the build used (the tokenizer owns the language)
-  const db = create({
-    ...SEARCH_CREATE,
-    components: { tokenizer: createSearchTokenizer(locale) },
-  });
-  // 📥 restore the rows and the index
-  load(db, raw);
-  // 🔎 ready to search
-  return db;
-}
-
+// `openSearchSnapshot` lives in `search-engine.ts` (re-exported above) so the drawer can open a snapshot
+// without this file's filesystem imports 🔎
 
 /**
  * `snapshotDocuments` - the rows stored inside a zbsearch snapshot 📄

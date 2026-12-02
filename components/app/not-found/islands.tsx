@@ -68,6 +68,8 @@ import AbSearchTrigger from 'ab-nextjs-components/ab-search-trigger';
 import { usePathname } from '@/i18n/navigation';
 // import the shell's one-drawer-at-a-time state (Search → the search drawer) 🗄️
 import { useShellDrawer } from '@/components/app/docs-shell';
+// import the index warm-up (hover / focus on the 404 field) 🔥
+import { warmSearchIndex } from '@/lib/search-client';
 // import the "Did you mean …?" matcher 💡
 import { closestRoute } from '@/lib/not-found';
 
@@ -111,13 +113,21 @@ export function NotFoundDidYouMean() {
  * `hotkey={false}` does not register a second `useAbHotkey`. The shell's one listener
  * owns the combo, including while a text field is focused (`allowInInputs: true`) ⌨️.
  *
- * @param { { label: string } } props - the (translated) placeholder
+ * @param { { label: string; locale: string } } props - the (translated) placeholder and the locale whose index to warm
  * @returns { ReactElement }
  */
-export function NotFoundSearch({ label }: Readonly<{ label: string }>) {
+export function NotFoundSearch({ label, locale }: Readonly<{ label: string; locale: string }>) {
   // 🗄️ the shell's drawer state
   const { setOpen } = useShellDrawer();
+  // 🔥 start `/api/search/<locale>` when the pointer or focus reaches the field
+  const warm = () => warmSearchIndex(locale);
   // return the packaged big field (size="lg": 44px, 440px wide, full width on a phone 📏; its ⌘K cap like the mock ⌨️).
   // `shortcut` shows that cap. `hotkey={false}` leaves the shell as the only handler, so one press opens search once.
-  return <AbSearchTrigger size="lg" variant="field" label={label} onOpen={() => setOpen('search')} shortcut hotkey={false} />;
+  return (
+    // 🔥 `contents` keeps the field's width; the events bubble from the button
+    <span className="block w-full" onPointerEnter={warm} onFocus={warm}>
+      {/* ⌨️ cap on, listener off */}
+      <AbSearchTrigger size="lg" variant="field" label={label} onOpen={() => setOpen('search')} shortcut hotkey={false} />
+    </span>
+  );
 }

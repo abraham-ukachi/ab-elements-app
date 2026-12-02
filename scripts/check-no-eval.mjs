@@ -101,3 +101,39 @@ if (hits.length) {
   process.exit(1);
 }
 console.log(`✅ no eval / new Function in ${files.length} client bundle file(s)`);
+
+// 🔎 0.2.35: the dynamic 404 must not trace a runtime disk read of the search snapshots
+//    or of an Ab package's package.json / index. The drawer fetches `/api/search/<locale>`.
+const SERVER = join(ROOT, '..', 'server', 'app');
+const traced = [];
+async function walkNft(dir) {
+  let entries;
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) await walkNft(path);
+    else if (entry.name.endsWith('.nft.json') && path.includes('not-found')) traced.push(path);
+  }
+}
+await walkNft(SERVER);
+if (traced.length === 0) {
+  console.error(`❌ no not-found trace under ${SERVER}: run \`pnpm build\` first`);
+  process.exit(1);
+}
+const diskRead = /(?:^|\/)data\/search\/|node_modules\/ab-nextjs-[^/]+\/(?:package\.json|index\.(?:ts|tsx|js))$/;
+const tracedHits = [];
+for (const file of traced) {
+  const json = JSON.parse(await readFile(file, 'utf8'));
+  for (const rel of json.files ?? []) {
+    if (diskRead.test(String(rel))) tracedHits.push(`${file}: ${rel}`);
+  }
+}
+if (tracedHits.length) {
+  console.error(`❌ 404 trace still reads search or package files from disk:\n  ${tracedHits.join('\n  ')}`);
+  process.exit(1);
+}
+console.log(`✅ 404 trace has no search-snapshot or Ab package index reads (${traced.length} file(s))`);

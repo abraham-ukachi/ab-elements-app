@@ -46,8 +46,8 @@
 // ⌨️ components 0.8.0 is platform-strict: ⌘K (Meta) on Apple, Ctrl+K everywhere else.
 //    The other modifier does not open search. The docs shell listens once (`allowInInputs: true`),
 //    including while a text field is focused. A bare key and Shift added to the combo do not.
-//    The bar fields pass `hotkey={false}` (no cap, no second listener). The 404 field shows the cap
-//    (`shortcut`) and does not listen (`hotkey={false}`), so one press opens search once.
+//    Every AbSearchTrigger passes `shortcut hotkey={false}`: the cap shows, and the shell's one
+//    listener is the only handler, so one press opens search once.
 //    The Welcome is outside the shell, so the same keys do nothing there.
 //    These tests cover both platforms: the CI browser is non-Apple, and one block spoofs macOS.
 
