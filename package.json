@@ -54,7 +54,7 @@
     "@types/mdx": "2.0.14",
     "@zbsearch/stemmers": "4.0.1",
     "ab-nextjs-animations": "0.2.6",
-    "ab-nextjs-components": "0.8.0",
+    "ab-nextjs-components": "^0.8.1",
     "ab-nextjs-core": "0.2.4",
     "ab-nextjs-fonts": "0.2.8",
     "ab-nextjs-hooks": "0.1.9",
