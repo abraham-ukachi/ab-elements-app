@@ -25,8 +25,13 @@ allowBuilds:
 #    i18n 0.1.0 was never pinned (published 2026-10-03). 🌍
 # 🧹 Dec 1 2026: hooks 0.1.9 is past a day old (published 2026-11-22 01:30:22.769 Paris,
 #    safe to drop at or after 2026-11-23 01:30:22.769 Paris), so its pin is gone (list empty again).
-# 🧩 Dec 2 2026: components 0.8.1 is inside the one-day window (D33).
-#    published 2026-12-02T03:31:43.818Z (04:31:43.818 Paris).
-#    The pin stops being needed at 2026-12-03 04:31:43.818 Paris (publish time plus 24h).
+# 🧹 Dec 3 2026: components 0.8.1 is past a day old (published 2026-12-02 04:31:43.818 Paris,
+#    safe to drop at or after 2026-12-03 04:31:43.818 Paris), so its pin is gone.
+# 🧹 Dec 5 2026: components 0.8.2 and icons 0.3.1 are past a day old, so their pins are gone.
+#    components 0.8.2 published 2026-12-03 06:22:25.459 Paris, safe to drop at or after 2026-12-04 06:22:25.459 Paris.
+#    icons 0.3.1 published 2026-12-03 01:07:44.587 Paris, safe to drop at or after 2026-12-04 01:07:44.587 Paris.
+# 🎨 Dec 5 2026: theme 0.3.11 is inside the one-day window (D33).
+#    published 2026-12-05T03:57:45.825Z (04:57:45.825 Paris).
+#    The pin stops being needed at 2026-12-06 04:57:45.825 Paris (publish time plus 24h).
 minimumReleaseAgeExclude:
-  - ab-nextjs-components@0.8.1 # D33: expires 2026-12-03 04:31:43.818 Paris
+  - ab-nextjs-theme@0.3.11 # D33: expires 2026-12-06 04:57:45.825 Paris

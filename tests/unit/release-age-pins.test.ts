@@ -50,8 +50,14 @@
 *       Each of those pins had three cases (exact version, locked version, still in date).
 *       ⌨️ hooks 0.1.9 used seconds too and was removed after 01:30:22.769 Paris
 *       on 2026-11-23 (24h after 2026-11-22T00:30:22.769Z).
-*       🧩 components 0.8.1 is pinned until 2026-12-03 04:31:43.818 Paris
-*       (24h after 2026-12-02T03:31:43.818Z). No older components pin was left in the list.
+*       🧩 components 0.8.1 used milliseconds and was removed after 04:31:43.818 Paris
+*       on 2026-12-03 (24h after 2026-12-02T03:31:43.818Z).
+*       🧩 components 0.8.2 used milliseconds and was removed after 06:22:25.459 Paris
+*       on 2026-12-04 (24h after 2026-12-03T05:22:25.459Z).
+*       🔣 icons 0.3.1 used milliseconds and was removed after 01:07:44.587 Paris
+*       on 2026-12-04 (24h after 2026-12-03T00:07:44.587Z).
+*       🎨 theme 0.3.11 is pinned until 2026-12-06 04:57:45.825 Paris
+*       (24h after 2026-12-05T03:57:45.825Z).
 */
 
 import { readFileSync } from 'node:fs'; // 📂

@@ -238,19 +238,19 @@ describe('changelog link safety 🔒', () => {
 
 describe('installed packages 🚦', () => {
   it('accepts the app and every installed package version', () => {
-    // 📚 today's node_modules (hooks 0.1.9, components 0.8.1; the other Ab packages are the 2026-11-12 releases)
+    // 📚 today's node_modules (hooks 0.1.9, components 0.8.2, icons 0.3.1, theme 0.3.11)
     const audit = auditChangelogs(loadChangelogs());
     // ✅ nothing missing, Unreleased, or badly headed
     expect(audit.failures).toEqual([]);
     expect(audit.passed.map((item) => `${item.name}@${item.version}`)).toEqual([
-      'ab-elements-app@0.2.36',
+      'ab-elements-app@0.2.37',
       'ab-nextjs-fonts@0.2.8',
-      'ab-nextjs-icons@0.2.8',
+      'ab-nextjs-icons@0.3.1',
       'ab-nextjs-animations@0.2.6',
-      'ab-nextjs-theme@0.3.10',
+      'ab-nextjs-theme@0.3.11',
       'ab-nextjs-hooks@0.1.9',
       'ab-nextjs-core@0.2.4',
-      'ab-nextjs-components@0.8.1',
+      'ab-nextjs-components@0.8.2',
       'ab-nextjs-i18n@0.1.0',
     ]);
   });

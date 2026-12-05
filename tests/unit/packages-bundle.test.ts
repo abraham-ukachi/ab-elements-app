@@ -70,8 +70,12 @@ describe('bundled Ab package versions 📦', () => {
     const packages = getAbPackages();
     // 🆔 every card, in order
     expect(packages.map((pkg) => pkg.id)).toEqual([...AB_PACKAGE_IDS]);
-    // 🔢 components 0.8.1 is the release under test
-    expect(packages.find((pkg) => pkg.id === 'components')?.version).toBe('0.8.1');
+    // 🔢 components 0.8.2 is the release under test
+    expect(packages.find((pkg) => pkg.id === 'components')?.version).toBe('0.8.2');
+    // 🔣 icons 0.3.1 is the other release under test
+    expect(packages.find((pkg) => pkg.id === 'icons')?.version).toBe('0.3.1');
+    // 🎨 theme 0.3.11 is the release under test
+    expect(packages.find((pkg) => pkg.id === 'theme')?.version).toBe('0.3.11');
     // 🏷️ the chip is derived without opening the file
     expect(packages.find((pkg) => pkg.id === 'components')?.versionLabel).toBe('v0.8.x');
   });
