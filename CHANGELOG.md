@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.37](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.36...v0.2.37) (2026-12-05)
+
+* :arrow_up: Use ab-nextjs-components 0.8.2 (published 2026-12-03 06:22:25.459 Paris) and ab-nextjs-icons 0.3.1 (published 2026-12-03 01:07:44.587 Paris)
+* :arrow_up: Use ab-nextjs-theme 0.3.11 (published 2026-12-05 04:57:45.825 Paris). Its peer range accepts ab-nextjs-icons 0.3.x, with an exact release-age pin that expires 2026-12-06 04:57:45.825 Paris
+* :fire: Drop the expired ab-nextjs-components 0.8.1 release-age pin (published 2026-12-02 04:31:43.818 Paris, safe to drop at or after 2026-12-03 04:31:43.818 Paris)
+* :fire: Remove the expired `ab-nextjs-components@0.8.2` and `ab-nextjs-icons@0.3.1` release-age exemptions after their windows cleared (components safe to drop at or after 2026-12-04 06:22:25.459 Paris, icons at or after 2026-12-04 01:07:44.587 Paris). The theme 0.3.11 pin stays until 2026-12-06 04:57:45.825 Paris
+* :memo: Confirm every `ab-nextjs-icons` import already uses an exported subpath (`./ab-icons/icons/*` or `./package.json`); 0.3.1 needed no path change
+* :white_check_mark: Assert the search drawer's offline panel paints the `wifi_off` SVG and recent rows paint the `history` SVG, in light and dark at 390 and 1280
+
 ### [0.2.36](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.35...v0.2.36) (2026-12-02)
 
 * :arrow_up: Use ab-nextjs-components 0.8.1 (published 2026-12-02 04:31:43.818 Paris), with an exact release-age pin that expires 2026-12-03 04:31:43.818 Paris
