@@ -27,15 +27,11 @@ allowBuilds:
 #    safe to drop at or after 2026-11-23 01:30:22.769 Paris), so its pin is gone (list empty again).
 # 🧹 Dec 3 2026: components 0.8.1 is past a day old (published 2026-12-02 04:31:43.818 Paris,
 #    safe to drop at or after 2026-12-03 04:31:43.818 Paris), so its pin is gone.
-# 🧩 Dec 3 2026: components 0.8.2 and icons 0.3.1 are inside the one-day window (D33).
-#    components published 2026-12-03T05:22:25.459Z (06:22:25.459 Paris).
-#    The pin stops being needed at 2026-12-04 06:22:25.459 Paris (publish time plus 24h).
-#    icons published 2026-12-03T00:07:44.587Z (01:07:44.587 Paris).
-#    The pin stops being needed at 2026-12-04 01:07:44.587 Paris (publish time plus 24h).
+# 🧹 Dec 5 2026: components 0.8.2 and icons 0.3.1 are past a day old, so their pins are gone.
+#    components 0.8.2 published 2026-12-03 06:22:25.459 Paris, safe to drop at or after 2026-12-04 06:22:25.459 Paris.
+#    icons 0.3.1 published 2026-12-03 01:07:44.587 Paris, safe to drop at or after 2026-12-04 01:07:44.587 Paris.
 # 🎨 Dec 5 2026: theme 0.3.11 is inside the one-day window (D33).
 #    published 2026-12-05T03:57:45.825Z (04:57:45.825 Paris).
 #    The pin stops being needed at 2026-12-06 04:57:45.825 Paris (publish time plus 24h).
 minimumReleaseAgeExclude:
-  - ab-nextjs-components@0.8.2 # D33: expires 2026-12-04 06:22:25.459 Paris
-  - ab-nextjs-icons@0.3.1 # D33: expires 2026-12-04 01:07:44.587 Paris
   - ab-nextjs-theme@0.3.11 # D33: expires 2026-12-06 04:57:45.825 Paris
