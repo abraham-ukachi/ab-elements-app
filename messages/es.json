@@ -228,7 +228,8 @@
         "themingDarkMode": "Temas y modo oscuro",
         "iconsFonts": "Iconos y fuentes",
         "layoutRule": "Regla de diseño",
-        "pwaShell": "Shell PWA"
+        "pwaShell": "Shell PWA",
+        "icons": "Iconos"
       },
       "collapse": "Contraer la barra lateral",
       "expand": "Expandir la barra lateral"
@@ -303,7 +304,8 @@
       "toLight": "Cambiar al tema claro",
       "mobileHeader": "Encabezado principal",
       "packagesGroup": "Paquetes",
-      "sidebarGroup": "Secciones"
+      "sidebarGroup": "Secciones",
+      "iconsGroup": "Iconos"
     }
   },
   "Home": {
@@ -445,5 +447,31 @@
   "Changelog": {
     "lede": "Notas de versión de esta aplicación y de cada paquete Ab instalado.",
     "compare": "Comparar"
+  },
+  "Icons": {
+    "meta": {
+      "title": "Iconos · AbElements",
+      "description": "Explora 275 glifos delineados y 248 rellenos, y copia el JSX, el import y el SVG."
+    },
+    "title": "Iconos",
+    "lead": "{outlined} glifos delineados y {filled} rellenos.",
+    "filter": "Filtrar iconos",
+    "filterPlaceholder": "Nombre o palabra clave",
+    "clear": "Borrar filtro",
+    "variant": "Variante",
+    "outlined": "Delineado",
+    "filled": "Relleno",
+    "weight": "Grosor",
+    "grid": "Cuadrícula de iconos",
+    "empty": "Ningún icono coincide con ese filtro.",
+    "inspector": "Detalle del icono",
+    "close": "Cerrar detalle",
+    "copyJsx": "Copiar JSX",
+    "copyImport": "Copiar import",
+    "copySvg": "Copiar SVG",
+    "copied": "Copiado",
+    "select": "Elegir {name}",
+    "none": "Elige un icono para inspeccionarlo.",
+    "count": "{count} iconos"
   }
 }

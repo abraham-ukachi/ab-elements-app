@@ -105,6 +105,8 @@ import { useSidebarRail } from '@/lib/sidebar-rail';
 import { DOCS_SEARCH_HOTKEY, docsSearchHotkeyOptions } from '@/lib/search-hotkey';
 // import the lazy index client (fetch on first open; zbsearch stays in a later chunk) 🔎
 import { querySearchHits, suggestCachedSearch, toSearchGroups, warmSearchIndex } from '@/lib/search-client';
+// 🔣 the shared icons index (fetched once, then a name match) 🔎
+import { queryIconHits, toIconGroup } from '@/lib/icons-search';
 // import the main-pane scroll for a `#hash` result 📜
 import { scrollSearchHit } from '@/lib/search-scroll';
 // import the repo URL (the GitHub button) 🐙
@@ -414,7 +416,11 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
     const hits = await querySearchHits(locale, query);
     // 📦 one group per package. General docs, guides, and the changelog share a leading Docs group.
     //    `EN` only on a leftover fallback row.
-    return toSearchGroups(hits, t('drawers.docsGroup'), { badge: 'EN', badgeLabel: t('drawers.englishOnly') }); // 🏳️
+    const groups = toSearchGroups(hits, t('drawers.docsGroup'), { badge: 'EN', badgeLabel: t('drawers.englishOnly') }); // 🏳️
+    // 🔣 the shared icons file (cached after the first search). A miss adds nothing.
+    const icons = toIconGroup(await queryIconHits(query), t('drawers.iconsGroup'));
+    // 📦 locale groups, then Icons
+    return icons ? [...groups, icons] : groups;
   }, [locale, t]);
   // 💡 "Did you mean …?": the snapshot's dictionary, only after a successful load
   const suggest = useCallback((query: string): string | null => suggestCachedSearch(locale, query), [locale]);

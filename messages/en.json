@@ -228,7 +228,8 @@
         "themingDarkMode": "Theming & dark mode",
         "iconsFonts": "Icons & fonts",
         "layoutRule": "Layout rule",
-        "pwaShell": "PWA shell"
+        "pwaShell": "PWA shell",
+        "icons": "Icons"
       },
       "collapse": "Collapse sidebar",
       "expand": "Expand sidebar"
@@ -303,7 +304,8 @@
       "toLight": "Switch to light theme",
       "mobileHeader": "Main header",
       "packagesGroup": "Packages",
-      "sidebarGroup": "Pages"
+      "sidebarGroup": "Pages",
+      "iconsGroup": "Icons"
     }
   },
   "Home": {
@@ -445,5 +447,31 @@
   "Changelog": {
     "lede": "Release notes for this app and for every installed Ab package.",
     "compare": "Compare"
+  },
+  "Icons": {
+    "meta": {
+      "title": "Icons · AbElements",
+      "description": "Browse 275 outlined and 248 filled AbIcons, copy the JSX, the import and the SVG."
+    },
+    "title": "Icons",
+    "lead": "{outlined} outlined and {filled} filled glyphs.",
+    "filter": "Filter icons",
+    "filterPlaceholder": "Name or keyword",
+    "clear": "Clear filter",
+    "variant": "Variant",
+    "outlined": "Outlined",
+    "filled": "Filled",
+    "weight": "Weight",
+    "grid": "Icon grid",
+    "empty": "No icons match that filter.",
+    "inspector": "Icon details",
+    "close": "Close details",
+    "copyJsx": "Copy JSX",
+    "copyImport": "Copy import",
+    "copySvg": "Copy SVG",
+    "copied": "Copied",
+    "select": "Select {name}",
+    "none": "Choose an icon to inspect it.",
+    "count": "{count} icons"
   }
 }

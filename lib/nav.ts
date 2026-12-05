@@ -95,6 +95,8 @@ export const SIDEBAR_SECTIONS: readonly ShellNavSection[] = [
       { id: 'iconsFonts', href: '/docs/guides/icons-fonts', label: 'sidebar.items.iconsFonts', icon: 'match_case', ready: true },
       // 📐 the layout rule replaces the deferred PWA row here: four guide rows put the last label under the sidebar footer at 1280×720
       { id: 'layoutRule', href: '/docs/guides/layout-rule', label: 'sidebar.items.layoutRule', icon: 'widgets', ready: true },
+      // 🔣 the icon browser (0.2.38). `interests` is already in the shell registry.
+      { id: 'icons', href: '/icons', label: 'sidebar.items.icons', icon: 'interests', ready: true },
     ],
   },
 ];

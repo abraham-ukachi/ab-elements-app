@@ -64,6 +64,8 @@ const SITEMAP_PATHS: readonly AbSitemapPath[] = [
   { path: '/', changeFrequency: 'weekly', priority: 1 },
   // 📜 the build-time changelog (0.2.29)
   { path: '/changelog', changeFrequency: 'weekly', priority: 0.6 },
+  // 🔣 the icon browser, in every locale (0.2.38)
+  { path: '/icons', changeFrequency: 'weekly', priority: 0.6 },
   // 📚 every docs page (the English tree is the full list: the other locales fall back to it)
   ...source.getPages(abI18nConfig.defaultLocale).map((page): AbSitemapPath => ({ path: docsPath(page.slugs), changeFrequency: 'weekly', priority: page.slugs.length ? 0.7 : 0.9 })),
 ];

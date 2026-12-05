@@ -228,7 +228,8 @@
         "themingDarkMode": "Thèmes et mode sombre",
         "iconsFonts": "Icônes et polices",
         "layoutRule": "Règle de mise en page",
-        "pwaShell": "Shell PWA"
+        "pwaShell": "Shell PWA",
+        "icons": "Icônes"
       },
       "collapse": "Réduire la barre latérale",
       "expand": "Développer la barre latérale"
@@ -303,7 +304,8 @@
       "toLight": "Passer au thème clair",
       "mobileHeader": "En-tête principal",
       "packagesGroup": "Paquets",
-      "sidebarGroup": "Rubriques"
+      "sidebarGroup": "Rubriques",
+      "iconsGroup": "Icônes"
     }
   },
   "Home": {
@@ -445,5 +447,31 @@
   "Changelog": {
     "lede": "Notes de version de cette application et de chaque paquet Ab installé.",
     "compare": "Comparer"
+  },
+  "Icons": {
+    "meta": {
+      "title": "Icônes · AbElements",
+      "description": "Parcourez 275 glyphes contour et 248 glyphes pleins, et copiez le JSX, l'import et le SVG."
+    },
+    "title": "Icônes",
+    "lead": "{outlined} glyphes contour et {filled} glyphes pleins.",
+    "filter": "Filtrer les icônes",
+    "filterPlaceholder": "Nom ou mot-clé",
+    "clear": "Effacer le filtre",
+    "variant": "Variante",
+    "outlined": "Contour",
+    "filled": "Plein",
+    "weight": "Épaisseur",
+    "grid": "Grille d'icônes",
+    "empty": "Aucune icône ne correspond à ce filtre.",
+    "inspector": "Détail de l'icône",
+    "close": "Fermer le détail",
+    "copyJsx": "Copier le JSX",
+    "copyImport": "Copier l'import",
+    "copySvg": "Copier le SVG",
+    "copied": "Copié",
+    "select": "Choisir {name}",
+    "none": "Choisissez une icône pour l'inspecter.",
+    "count": "{count} icônes"
   }
 }
