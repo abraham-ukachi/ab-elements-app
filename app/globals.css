@@ -61,3 +61,16 @@ html[data-theme="dark"] .ab-layout-fig-light { display: none; }
 
 /* 📐 Home fidelity (spec §3): breakpoints, pane widths, header heights, gaps, radii and every pane surface
    (incl. the white ≥1920 light panes, theme 0.3.6) come from the packages, so the app sets no overrides here 🎉 */
+
+/* 🔣 0.2.38: one more sidebar row. The section list scrolls above the pinned footer so the
+   last label does not paint on the profile button (that overlap failed contrast at 1280×720). */
+[data-ab-part="sidebar"] {
+  height: 100%; /* 📏 fill the pane, don't grow past it */
+  min-height: 0; /* 📏 allow the child to shrink */
+  overflow: hidden; /* 🚫 the footer stays inside the pane */
+}
+[data-ab-part="sidebar"] #ab-sidebar-list {
+  flex: 1 1 auto; /* 📐 take the space between the header and the footer */
+  min-height: 0; /* 📏 */
+  overflow: auto; /* 📜 the extra Icons row scrolls instead of overlapping */
+}
