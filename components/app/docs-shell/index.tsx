@@ -105,8 +105,6 @@ import { useSidebarRail } from '@/lib/sidebar-rail';
 import { DOCS_SEARCH_HOTKEY, docsSearchHotkeyOptions } from '@/lib/search-hotkey';
 // import the lazy index client (fetch on first open; zbsearch stays in a later chunk) 🔎
 import { querySearchHits, suggestCachedSearch, toSearchGroups, warmSearchIndex } from '@/lib/search-client';
-// 🔣 the shared icons index (fetched once, then a name match) 🔎
-import { queryIconHits, toIconGroup } from '@/lib/icons-search';
 // import the main-pane scroll for a `#hash` result 📜
 import { scrollSearchHit } from '@/lib/search-scroll';
 // import the repo URL (the GitHub button) 🐙
@@ -412,12 +410,16 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
 
   // 🔎 the index: async, so the drawer shows "Searching…" (aria-busy) and, on failure, offline / retry
   const search = useCallback(async (query: string) => {
+    // 🔣 start the icons chunk now, so it is not in the shell's first-load JS
+    const iconsModule = import('@/lib/icons-search');
     // 📄 hits from the cached snapshot (this fetch rejects when offline; it is never an empty success)
     const hits = await querySearchHits(locale, query);
     // 📦 one group per package. General docs, guides, and the changelog share a leading Docs group.
     //    `EN` only on a leftover fallback row.
     const groups = toSearchGroups(hits, t('drawers.docsGroup'), { badge: 'EN', badgeLabel: t('drawers.englishOnly') }); // 🏳️
     // 🔣 the shared icons file (cached after the first search). A miss adds nothing.
+    const { queryIconHits, toIconGroup } = await iconsModule;
+    // 🔣
     const icons = toIconGroup(await queryIconHits(query), t('drawers.iconsGroup'));
     // 📦 locale groups, then Icons
     return icons ? [...groups, icons] : groups;
