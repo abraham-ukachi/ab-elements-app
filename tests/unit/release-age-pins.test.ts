@@ -56,8 +56,9 @@
 *       on 2026-12-04 (24h after 2026-12-03T05:22:25.459Z).
 *       🔣 icons 0.3.1 used milliseconds and was removed after 01:07:44.587 Paris
 *       on 2026-12-04 (24h after 2026-12-03T00:07:44.587Z).
-*       🎨 theme 0.3.11 is pinned until 2026-12-06 04:57:45.825 Paris
-*       (24h after 2026-12-05T03:57:45.825Z).
+*       🎨 theme 0.3.11 used milliseconds and was removed for 0.2.38, which does not
+*       merge before 04:57:45.825 Paris on 2026-12-06 (24h after 2026-12-05T03:57:45.825Z).
+*       With the list gone, only the empty-list guard remains.
 */
 
 import { readFileSync } from 'node:fs'; // 📂
