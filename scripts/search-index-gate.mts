@@ -46,12 +46,19 @@
 // 🚦 prebuild (0.2.30): fail the build when a locale snapshot is missing, invalid, or over 150 KB gzip.
 //    There is no warn switch. CI leaves this strict.
 
-// import the gate 🚦
+// import the file reader 📁
+import { readFileSync } from 'node:fs';
+// import the locale gate 🚦
 import { assertSearchIndex } from '../lib/search-gate.ts';
+// import the shared icons gate 🔣
+import { assertIconsIndex, iconsIndexPath } from '../lib/icons-index.ts';
 
 
 // 🚦 read data/search and throw on the first problem
 const report = assertSearchIndex();
 
-// ✅ one line so the CI log shows the gate ran
-console.log(`search-index-gate: ${report.locales.map((item) => `${item.locale}=${item.gzipBytes}`).join(' ')}`);
+// 🔣 the shared icons file (not a locale snapshot)
+const icons = assertIconsIndex(readFileSync(iconsIndexPath(), 'utf8'));
+
+// ✅ one line so the CI log shows both gates
+console.log(`search-index-gate: ${report.locales.map((item) => `${item.locale}=${item.gzipBytes}`).join(' ')} icons=${icons.gzipBytes}`);

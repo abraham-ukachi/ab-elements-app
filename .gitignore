@@ -64,6 +64,7 @@ next-env.d.ts
 
 # 🔎 build-time search snapshots (`pnpm search:index`, predev, prebuild)
 /data/search
+/data/icons
 
 # 🚦 Lighthouse CI reports (lighthouserc.cjs)
 /.lighthouseci
