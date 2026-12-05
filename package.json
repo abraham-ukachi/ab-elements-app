@@ -43,6 +43,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "check:no-eval": "node scripts/check-no-eval.mjs",
+    "check:icons-budget": "node --experimental-strip-types scripts/icons-budget.mts",
     "lighthouse": "node scripts/lighthouse.mjs",
     "lighthouse:strict": "node scripts/lighthouse.mjs --strict"
   },
