@@ -74,3 +74,17 @@ html[data-theme="dark"] .ab-layout-fig-light { display: none; }
   min-height: 0; /* 📏 */
   overflow: auto; /* 📜 the extra Icons row scrolls instead of overlapping */
 }
+
+/* 🆕 All icons, for this release. Version badges stay plain mono text. */
+[data-ab-part="sidebar"] a[href="/icons"] [data-ab-part="badge"],
+[data-ab-part="sidebar"] a[href="/fr/icons"] [data-ab-part="badge"],
+[data-ab-part="sidebar"] a[href="/es/icons"] [data-ab-part="badge"],
+[data-ab-part="sidebar"] a[href="/ru/icons"] [data-ab-part="badge"] {
+  font: 700 10px/16px var(--ab-font-body, Inter, sans-serif); /* 🏷️ */
+  letter-spacing: 0.06em; /* 🏷️ */
+  text-transform: uppercase; /* 🏷️ */
+  color: light-dark(#566A58, #8FA491); /* 🌿 sage, AA on the tint */
+  border: 1px solid currentColor; /* 🏷️ */
+  border-radius: 999px; /* 💊 */
+  padding: 0 6px; /* 📏 */
+}

@@ -63,7 +63,7 @@ import abI18nConfig from '@/i18n/config';
 // import the packaged-only docs shell 🧭
 import DocsShell from '@/components/app/docs-shell';
 // import the nav & package data 🗂️📦
-import { BOTTOM_TABS, SIDEBAR_HOME, SIDEBAR_SECTIONS, TOP_LINKS, readyNavSections } from '@/lib/nav';
+import { BOTTOM_TABS, ICONS_BROWSER_HREF, ICONS_PACKAGE_HREF, SIDEBAR_HOME, SIDEBAR_SECTIONS, TOP_LINKS, readyNavSections } from '@/lib/nav';
 import { getAbPackages } from '@/lib/packages';
 import { PACKAGE_ICONS, SHELL_ICONS } from '@/lib/shell-icons';
 // import the packaged, server-safe icon registration (components 0.1.13) 🔣
@@ -114,7 +114,20 @@ export default async function DocsShellFrame({ locale, children }: DocsShellFram
       ...(section.id === 'packages' ? { itemSize: 'sm' as const } : {}),
       items: section.id === 'packages'
         // 🏷️ fidelity spec: display names (Fonts, Icons…) + the real version; the mono `ab-nextjs-*` name stays on the cards
-        ? packages.map((pkg) => ({ href: `/docs/packages/${pkg.id}`, icon: PACKAGE_ICONS[pkg.id], label: pkg.title, badge: pkg.versionLabel })) // 📚 0.2.24: each package's docs page
+        ? packages.map((pkg) => (pkg.id === 'icons'
+          // 🔣 Overview is the package page. All icons is the browser, with a New badge for this release.
+          ? {
+            href: ICONS_PACKAGE_HREF,
+            icon: PACKAGE_ICONS[pkg.id],
+            label: pkg.title,
+            badge: pkg.versionLabel,
+            exact: true,
+            items: [
+              { id: 'icons-overview', href: ICONS_PACKAGE_HREF, icon: 'description', label: tk('sidebar.items.overview'), exact: true },
+              { id: 'icons-all', href: ICONS_BROWSER_HREF, icon: 'interests', label: tk('sidebar.items.allIcons'), badge: tk('sidebar.new'), exact: true },
+            ],
+          }
+          : { href: `/docs/packages/${pkg.id}`, icon: PACKAGE_ICONS[pkg.id], label: pkg.title, badge: pkg.versionLabel })) // 📚 0.2.24: each package's docs page
         : section.items.map((item) => ({ href: item.href, icon: item.icon, label: tk(item.label) })),
     })),
   ];

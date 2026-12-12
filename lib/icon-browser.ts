@@ -130,10 +130,42 @@ export function filterIcons(icons: readonly IconRecord[], query: string, variant
   const pool = variant === 'filled' ? icons.filter((icon) => icon.filled) : icons;
   // 🔤 empty query keeps the whole pool
   const needle = query.trim().toLowerCase();
-  // ✅
-  if (!needle) return [...pool];
-  // 🔎 name or keyword contains the needle
-  return pool.filter((icon) => icon.name.includes(needle) || icon.keywords.some((word) => word.includes(needle)));
+  // 🔎 an empty query keeps the pool. A name or a keyword contains the needle.
+  const matched = needle
+    ? pool.filter((icon) => icon.name.includes(needle) || icon.keywords.some((word) => word.includes(needle)))
+    : [...pool];
+  // 🔤 A–Z. names.json has no categories, so the grid is one sorted list
+  return matched.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+
+// 📏 the published stroke names (the page translates these keys)
+export const ICON_WEIGHT_NAMES = {
+  100: 'Thin',
+  200: 'ExtraLight',
+  300: 'Light',
+  400: 'Regular',
+  500: 'Medium',
+  600: 'SemiBold',
+  700: 'Bold',
+} as const;
+
+
+/**
+ * `iconJsx` - the snippet the JSX button copies 💻
+ *
+ * Outlined icons keep `weight`. Filled icons leave it out: 0.3.1 has no filled weights.
+ *
+ * @param { string } name
+ * @param { IconVariant } variant
+ * @param { IconWeight } weight
+ * @returns { string }
+ */
+export function iconJsx(name: string, variant: IconVariant, weight: IconWeight): string {
+  // ⬛ no weight axis on a filled glyph
+  if (variant === 'filled') return `<AbIcon name="${name}" variant="filled" />`;
+  // 🖊️ the chosen stop, including the default 200
+  return `<AbIcon name="${name}" weight={${weight}} />`;
 }
 
 

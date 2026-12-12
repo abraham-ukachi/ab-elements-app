@@ -1,0 +1,40 @@
+/* 🔣 the package-page card. The whole surface is one link. */
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 4px 0 8px;
+  padding: 16px;
+  border: 1px solid var(--ab-color-div, light-dark(#e7d9cf, #3a2e26));
+  border-radius: 16px;
+  background: light-dark(#fffdfb, #241910);
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid light-dark(#8b6340, #d8b085);
+  outline-offset: 2px;
+}
+
+.samples { display: flex; flex-wrap: wrap; gap: 10px; color: var(--ab-color-text, inherit); }
+
+.copy { display: flex; flex: 1 1 220px; flex-direction: column; gap: 4px; min-width: 0; }
+
+.copy strong { font-family: var(--ab-font-title, Mulish, sans-serif); font-size: 19px; font-weight: 800; }
+
+.copy span { color: var(--ab-color-muted, #6d6258); font-size: 14px; }
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: light-dark(#8b6340, #d8b085);
+  color: light-dark(#fffdfb, #19120c);
+  font-weight: 700;
+}

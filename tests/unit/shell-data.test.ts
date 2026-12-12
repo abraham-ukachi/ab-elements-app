@@ -53,7 +53,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // import the data under test
-import { BOTTOM_TABS, SIDEBAR_SECTIONS, TOP_LINKS, readyNavSections } from '@/lib/nav';
+import { BOTTOM_TABS, SIDEBAR_SECTIONS, TOP_LINKS, bottomPackagesActive, readyNavSections, shellActiveHref } from '@/lib/nav';
 import { AB_PACKAGE_IDS, getAbPackageSymbols, getAbPackages, parseAbPackageIndex, readAbPackageIndex, toVersionLabel } from '@/lib/packages';
 import { AB_SIDEBAR_RAIL_KEY, parseSidebarRail } from '@/lib/sidebar-rail';
 
@@ -72,6 +72,14 @@ describe('lib/nav 🧭', () => {
 
   it('the bottom bar is Home · Packages · Search · Profile, with no Docs anywhere 📱', () => {
     expect(BOTTOM_TABS.map((tab) => tab.id)).toEqual(['home', 'packages', 'search', 'profile']);
+    // 🔣 Packages · Guides · Icons · Changelog, and the browser is not a guide
+    expect(TOP_LINKS.map((link) => link.id)).toEqual(['packages', 'guides', 'icons', 'changelog']);
+    expect(SIDEBAR_SECTIONS.find((section) => section.id === 'guides')?.items.some((item) => item.href === '/icons')).toBe(false);
+    expect(shellActiveHref('/icons')).toBe('/icons');
+    expect(shellActiveHref('/docs/packages/icons')).toBe('/#packages');
+    expect(shellActiveHref('/docs/guides/icons-fonts')).toBe('/#guides');
+    expect(bottomPackagesActive('/icons')).toBe(true);
+    expect(bottomPackagesActive('/')).toBe(false);
     expect([...TOP_LINKS, ...BOTTOM_TABS].some((item) => item.id === 'docs' || ('href' in item && item.href.startsWith('/docs')))).toBe(false);
   });
 

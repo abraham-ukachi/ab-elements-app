@@ -37,18 +37,19 @@
 */
 
 
-// 🔣 The icon browser client (0.2.38). The name list arrives as props. The svg strings
-//    are fetched once from /api/icons/glyphs so they stay out of the first-load JS.
-//    Selection lives in the URL. Below 1180px the inspector is a right drawer.
+
+// 🔣 The icon browser. Names arrive as props. SVG strings come from /api/icons/glyphs
+//    so they stay out of the first-load JS. Selection lives in the URL.
+//    The toolbar is a column below 768 so the filter cannot grow beside the variant.
 
 
 'use client';
 
 // ⚛️
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect, type KeyboardEvent, type ReactElement } from 'react';
 // 🧭
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-// 📋 three independent copied flags
+// 📋 one copied flag, so only one button says Copied
 import { useAbClipboard } from 'ab-nextjs-hooks/useAbClipboard';
 // 🔣 chrome glyphs (the grid glyphs come from the fetched payload)
 import contentCopy from 'ab-nextjs-icons/ab-icons/icons/content_copy';
@@ -56,11 +57,10 @@ import check from 'ab-nextjs-icons/ab-icons/icons/check';
 import tune from 'ab-nextjs-icons/ab-icons/icons/tune';
 import search from 'ab-nextjs-icons/ab-icons/icons/search';
 import close from 'ab-nextjs-icons/ab-icons/icons/close';
-import shapes from 'ab-nextjs-icons/ab-icons/icons/shapes';
+import star from 'ab-nextjs-icons/ab-icons/icons/star';
 import code from 'ab-nextjs-icons/ab-icons/icons/code';
-import download from 'ab-nextjs-icons/ab-icons/icons/download';
 import package2 from 'ab-nextjs-icons/ab-icons/icons/package_2';
-import info from 'ab-nextjs-icons/ab-icons/icons/info';
+import github from 'ab-nextjs-icons/ab-icons/icons/github';
 // 🧩
 import { AbIcon, registerAbIcons } from 'ab-nextjs-components/ab-icon';
 import AbButton from 'ab-nextjs-components/ab-button';
@@ -68,18 +68,22 @@ import AbIconButton from 'ab-nextjs-components/ab-icon-button';
 import AbInput from 'ab-nextjs-components/ab-input';
 import AbSlider from 'ab-nextjs-components/ab-slider';
 import AbDrawer from 'ab-nextjs-components/ab-drawer';
-// 🧱 the page panes (client twins: the selection state lives here)
+import { AbLink } from 'ab-nextjs-components/ab-link';
+// 🧱
 import AbMainLayout from 'ab-nextjs-core/ab-main-layout';
 import AbAsideLayout from 'ab-nextjs-core/ab-aside-layout';
-// 📟 the shell's mobile / tablet bar
+// 📟
 import { DocsMainBar } from '@/components/app/docs-shell';
-// 📜 scroll the main pane, never the document
+// 📜
 import { getAbMainScroller } from 'ab-nextjs-components/ab-toc';
-// 🔣 rules
+// 🔣
 import {
   ICON_DEFAULT_WEIGHT,
+  ICON_FILLED_COUNT,
+  ICON_OUTLINED_COUNT,
   filterIcons,
   iconBrowserSearch,
+  iconJsx,
   isIconWeight,
   moveIconGrid,
   parseIconBrowserState,
@@ -92,47 +96,76 @@ import {
 import styles from './icon-browser.module.css';
 
 
-// 🗂️ register the chrome glyphs once (outlined check is the copy confirmation)
+// 🗂️ register the chrome glyphs once
 registerAbIcons({
   content_copy: contentCopy, // 📋
-  check, // ✅ outlined only
+  check, // ✅
   tune, // 📏
   search, // 🔎
-  close, // ✕ outlined
-  shapes, // 🎚️ outlined and filled
-  code, // 💻
-  download, // ⬇️
+  close, // ✕
+  star, // ⭐ outlined and filled
+  code, // 💻 Copy SVG
   package_2: package2, // 📦
-  info, // ℹ️
+  github, // 🐙 the request link
 });
+
+
+// 🐙 a new icon is artwork, so the request goes to the icons repo
+const ICON_REQUEST_URL = 'https://github.com/abraham-ukachi/ab-nextjs-icons/issues/new?title=Icon%20request';
+
+// 📐 the size strip under the preview
+const PREVIEW_SIZES = [16, 20, 24, 32, 40] as const;
+
+// 📋 which copy button is showing Copied
+type CopyKind = 'jsx' | 'import' | 'svg';
 
 
 // 🌍 strings the server already translated
 export type IconBrowserLabels = {
   title: string; // 🏷️
   lead: string; // 📝
+  leadMobile: string; // 📱
+  crumbPackages: string; // 🍞
+  crumbIcons: string; // 🍞
+  crumbAll: string; // 🍞
+  breadcrumb: string; // 🍞
   filter: string; // 🔎
   filterPlaceholder: string; // 🔎
+  hint: string; // ⌨ /
   clear: string; // ✕
   variant: string; // 🎚️
   outlined: string; // 🖊️
   filled: string; // ⬛
   weight: string; // 📏
+  weightHint: string; // 📏
+  weights: Record<string, string>; // 📏
   grid: string; // 🔣
-  empty: string; // 🫥
-  inspector: string; // ℹ️
+  sort: string; // 🔤
+  results: string; // 🔢 {count}
+  matches: string; // 🔢 {count} {query}
+  emptyTitle: string; // 🫥 {query}
+  emptyHint: string; // 🫥
+  request: string; // 🐙
+  selected: string; // ℹ️
   close: string; // ✕
   copyJsx: string; // 💻
   copyImport: string; // 📦
-  copySvg: string; // ⬇️
+  copySvg: string; // 💻
   copied: string; // ✅
-  select: string; // 🎯 contains {name}
+  select: string; // 🎯 {name}
   none: string; // 🫥
-  count: string; // 🔢 contains {count}
+  countLabel: string; // 🔢 {count}
+  metaVariant: string; // 🎚️
+  metaWeight: string; // 📏
+  metaFilled: string; // ⬛
+  available: string; // ✅
+  outlinedOnly: string; // 🖊️
+  fixedFilled: string; // ⬛
+  sizes: string; // 📐
 };
 
 
-// 🖼️ one fetched glyph
+// 🖼️
 type Glyph = { outlined: string; filled?: string };
 
 // 🌍
@@ -143,13 +176,13 @@ type IconBrowserProps = {
 
 
 /**
- * `scrollCell` - keep a cell inside #main-content, not the document 📜
+ * `scrollCell` - keep a cell inside #main-content 📜
  *
  * @param { HTMLElement } cell
  * @returns { void }
  */
 function scrollCell(cell: HTMLElement): void {
-  // 📜 the pane scroller
+  // 📜
   const scroller = getAbMainScroller() ?? document.getElementById('main-content');
   // 🫥
   if (!scroller || !scroller.contains(cell)) return;
@@ -157,26 +190,10 @@ function scrollCell(cell: HTMLElement): void {
   const box = scroller.getBoundingClientRect();
   // 📐
   const row = cell.getBoundingClientRect();
-  // ↑ the cell is above the pane
+  // ↑
   if (row.top < box.top) scroller.scrollTop -= box.top - row.top;
-  // ↓ the cell is below the pane
+  // ↓
   else if (row.bottom > box.bottom) scroller.scrollTop += row.bottom - box.bottom;
-}
-
-
-/**
- * `jsxFor` - the snippet the JSX button copies 💻
- *
- * @param { string } name
- * @param { IconVariant } variant
- * @param { IconWeight } weight
- * @returns { string }
- */
-function jsxFor(name: string, variant: IconVariant, weight: IconWeight): string {
-  // ⬛ only the filled variant is written out
-  const variantAttr = variant === 'filled' ? ' variant="filled"' : '';
-  // 💻
-  return `<AbIcon name="${name}"${variantAttr} weight={${weight}} />`;
 }
 
 
@@ -193,12 +210,42 @@ function importFor(name: string): string {
 
 
 /**
- * `IconInspector` - the large glyph and the three copy buttons ℹ️
+ * `fill` - swap `{count}` and `{query}` in a translated line 🔢
+ *
+ * @param { string } template
+ * @param { Record<string, string> } values
+ * @returns { string }
+ */
+function fill(template: string, values: Record<string, string>): string {
+  // 🔁
+  return Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, value), template);
+}
+
+
+/**
+ * `InspectorHeading` - the caption and the one h2 (the icon name) ℹ️
  *
  * @param { object } props
  * @returns { ReactElement }
  */
-function IconInspector({
+function InspectorHeading({ id, name, caption }: { id: string; name: string; caption: string }): ReactElement {
+  // ℹ️ the caption is not a heading
+  return (
+    <div className={styles.headingBlock}>
+      <p className={styles.caption}>{caption}</p>
+      <h2 id={id} className={styles.iconName}>{name}</h2>
+    </div>
+  );
+}
+
+
+/**
+ * `InspectorBody` - preview, sizes, facts, snippet and the three copy buttons ℹ️
+ *
+ * @param { object } props
+ * @returns { ReactElement }
+ */
+function InspectorBody({
   icon, variant, weight, glyph, labels,
 }: {
   icon: IconRecord; // 🔣
@@ -206,48 +253,86 @@ function IconInspector({
   weight: IconWeight; // 📏
   glyph: Glyph | undefined; // 🖼️
   labels: IconBrowserLabels; // 🌍
-}) {
-  // 📋 one flag per button
-  const jsxCopy = useAbClipboard();
-  // 📋
-  const importCopy = useAbClipboard();
-  // 📋
-  const svgCopy = useAbClipboard();
-  // 🖼️ the drawing for this variant, or the outlined one
+}): ReactElement {
+  // 📋 one flag. The sage state follows it, so a second copy replaces the first.
+  const clip = useAbClipboard({ resetAfter: 2000 });
+  // ✅
+  const [which, setWhich] = useState<CopyKind | null>(null);
+  // ✅
+  const shown: CopyKind | null = clip.copied ? which : null;
+  // 🖼️ outlined, or the filled drawing when this name has one
   const svg = variant === 'filled' ? (glyph?.filled || glyph?.outlined || '') : (glyph?.outlined || '');
+  // 📏 "200 · ExtraLight", or the filled line
+  const weightLine = variant === 'filled' ? labels.fixedFilled : `${weight} · ${labels.weights[String(weight)] ?? ''}`;
+  // ⬛
+  const filledLine = icon.filled ? labels.available : labels.outlinedOnly;
+
+  /**
+   * `onCopy` - copy one string and mark that button 📋
+   *
+   * @param { CopyKind } kind
+   * @param { string } text
+   * @returns { Promise<void> }
+   */
+  async function onCopy(kind: CopyKind, text: string): Promise<void> {
+    // ✅ this one, and only this one
+    setWhich(kind);
+    // 📋
+    await clip.copy(text);
+  }
+
   // ℹ️
   return (
     <div className={styles.inspector} data-ab-part="icon-inspector">
-      {/* ℹ️ the heading names the aside and the drawer */}
-      <h2 id="icon-inspector-title"><AbIcon name="info" svg={info} size={20} /> {labels.inspector}</h2>
-      {/* 🖼️ */}
+      {/* 🖼️ 96px on the dot grid */}
       <div className={styles.preview}>
-        {glyph ? <AbIcon name={icon.name} variant={variant} weight={weight} size={96} svg={glyph} label={icon.name} /> : <span>{icon.name}</span>}
+        {glyph ? <AbIcon name={icon.name} variant={variant} weight={variant === 'filled' ? undefined : weight} size={96} svg={glyph} label={icon.name} /> : null}
       </div>
+      {/* 📐 */}
+      <ul className={styles.sizes} aria-label={labels.sizes}>
+        {PREVIEW_SIZES.map((size) => (
+          <li key={size}>
+            {glyph ? <AbIcon name={icon.name} variant={variant} weight={variant === 'filled' ? undefined : weight} size={size} svg={glyph} /> : null}
+            <span>{size}</span>
+          </li>
+        ))}
+      </ul>
       {/* 🏷️ */}
-      <p><b>{icon.name}</b> · {variant === 'filled' ? labels.filled : labels.outlined} · {weight}</p>
+      <dl className={styles.meta}>
+        <dt>{labels.metaVariant}</dt>
+        <dd>{variant === 'filled' ? labels.filled : labels.outlined}</dd>
+        <dt>{labels.metaWeight}</dt>
+        <dd>{weightLine}</dd>
+        <dt>{labels.metaFilled}</dt>
+        <dd>{filledLine}</dd>
+      </dl>
+      {/* 💻 a focusable region, so a sideways scroll is reachable from the keyboard */}
+      <pre className={styles.snippet} tabIndex={0} aria-label={labels.copyJsx}><code>{iconJsx(icon.name, variant, weight)}</code></pre>
       {/* 📋 */}
       <div className={styles.copies}>
         <AbButton
-          type="outlined"
-          label={jsxCopy.copied ? labels.copied : labels.copyJsx}
-          startIcon={<AbIcon name={jsxCopy.copied ? 'check' : 'content_copy'} variant="outlined" svg={jsxCopy.copied ? check : contentCopy} />}
-          onClick={() => { void jsxCopy.copy(jsxFor(icon.name, variant, weight)); }}
+          type="filled"
+          className={shown === 'jsx' ? styles.copied : undefined}
+          label={shown === 'jsx' ? labels.copied : labels.copyJsx}
+          startIcon={<AbIcon name={shown === 'jsx' ? 'check' : 'content_copy'} variant="outlined" svg={shown === 'jsx' ? check : contentCopy} />}
+          onClick={() => { void onCopy('jsx', iconJsx(icon.name, variant, weight)); }}
         />
         <AbButton
           type="outlined"
-          label={importCopy.copied ? labels.copied : labels.copyImport}
-          startIcon={<AbIcon name={importCopy.copied ? 'check' : 'package_2'} variant="outlined" svg={importCopy.copied ? check : package2} />}
-          onClick={() => { void importCopy.copy(importFor(icon.name)); }}
+          className={shown === 'import' ? styles.copied : undefined}
+          label={shown === 'import' ? labels.copied : labels.copyImport}
+          startIcon={<AbIcon name={shown === 'import' ? 'check' : 'package_2'} variant="outlined" svg={shown === 'import' ? check : package2} />}
+          onClick={() => { void onCopy('import', importFor(icon.name)); }}
         />
         <AbButton
           type="outlined"
-          label={svgCopy.copied ? labels.copied : labels.copySvg}
-          startIcon={<AbIcon name={svgCopy.copied ? 'check' : 'download'} variant="outlined" svg={svgCopy.copied ? check : download} />}
-          onClick={() => { void svgCopy.copy(svg); }}
+          className={shown === 'svg' ? styles.copied : undefined}
+          label={shown === 'svg' ? labels.copied : labels.copySvg}
+          startIcon={<AbIcon name={shown === 'svg' ? 'check' : 'code'} variant="outlined" svg={shown === 'svg' ? check : code} />}
+          onClick={() => { void onCopy('svg', svg); }}
         />
-        {/* ♿ the confirmation, once */}
-        <span className="sr-only" aria-live="polite">{jsxCopy.copied || importCopy.copied || svgCopy.copied ? labels.copied : ''}</span>
+        {/* ♿ one announcement */}
+        <span className="sr-only" aria-live="polite">{shown ? labels.copied : ''}</span>
       </div>
     </div>
   );
@@ -260,60 +345,65 @@ function IconInspector({
  * @param { IconBrowserProps } props
  * @returns { ReactElement }
  */
-export default function IconBrowser({ catalog, labels }: IconBrowserProps) {
+export default function IconBrowser({ catalog, labels }: IconBrowserProps): ReactElement {
   // 🧭
   const router = useRouter();
   // 🧭
   const pathname = usePathname();
   // 🔗
   const params = useSearchParams();
-  // 🔗 the shareable selection
+  // 🔗
   const state = useMemo(() => parseIconBrowserState(params, catalog), [params, catalog]);
-  // 🔎 the filter is local (not in the URL)
+  // 🔎 local, so clearing it keeps the selection
   const [query, setQuery] = useState('');
   // 🖼️
   const [glyphs, setGlyphs] = useState<Record<string, Glyph> | null>(null);
-  // 💻 true from 1180px, where the aside is on screen
+  // 💻
   const [wide, setWide] = useState(false);
-  // 📐 how many cells fit in a row
+  // 📐
   const [columns, setColumns] = useState(4);
-  // 🎯 the roving cell
+  // 🎯
   const [active, setActive] = useState(0);
-  // 🔣 the grid element
+  // 🔣
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // 🔗 write the next selection without scrolling the document
+  // 🔗
   const write = useCallback((next: IconBrowserState) => {
     // 🔗
     router.replace(`${pathname}${iconBrowserSearch(next)}`, { scroll: false });
   }, [pathname, router]);
 
-  // 🔎 the cells for this query and variant
+  // 🔎 A–Z for this query and variant
   const visible = useMemo(() => filterIcons(catalog, query, state.variant), [catalog, query, state.variant]);
-
-  // 🔣 the selected record, when it is still in the catalog
+  // 🔣
   const selected = catalog.find((icon) => icon.name === state.icon) ?? null;
+  // 🔢 the chip is the variant total, not the filtered count
+  const variantTotal = state.variant === 'filled' ? ICON_FILLED_COUNT : ICON_OUTLINED_COUNT;
+  // 🔢
+  const resultsText = query.trim()
+    ? fill(labels.matches, { count: String(visible.length), query: query.trim() })
+    : fill(labels.results, { count: String(variantTotal) });
 
-  // 🖼️ fetch the svg payload once
+  // 🖼️
   useEffect(() => {
-    // 🚫 already loading or loaded
+    // 🚫
     let gone = false;
     // 🌐
     void fetch('/api/icons/glyphs')
       .then((response) => response.json())
       .then((file: { icons?: Record<string, Glyph> }) => {
-        // 🔴 unmounted
+        // 🔴
         if (!gone) setGlyphs(file.icons ?? {});
       })
       .catch(() => {
-        // 🫥 the names still render
+        // 🫥
         if (!gone) setGlyphs({});
       });
     // 🧹
     return () => { gone = true; };
   }, []);
 
-  // 💻 track the aside breakpoint
+  // 💻
   useEffect(() => {
     // 📐
     const media = window.matchMedia('(min-width: 1180px)');
@@ -327,7 +417,7 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps) {
     return () => media.removeEventListener('change', apply);
   }, []);
 
-  // 📐 count the CSS columns
+  // 📐
   useEffect(() => {
     // 🔣
     const grid = gridRef.current;
@@ -350,8 +440,10 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps) {
     return () => observer.disconnect();
   }, [visible.length]);
 
-  // 🎯 the roving cell, kept inside the filtered list without an effect
+  // 🎯
   const safeActive = visible.length === 0 ? 0 : Math.min(active, visible.length - 1);
+  // 📐 rows for the grid role. display:contents keeps the CSS grid.
+  const rowSize = Math.max(columns, 1);
 
   /**
    * `onGridKey` - arrows, Home, End, PageUp, PageDown, Enter ⌨️
@@ -360,17 +452,17 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps) {
    * @returns { void }
    */
   function onGridKey(event: KeyboardEvent<HTMLDivElement>): void {
-    // ⌨️ the keys the math understands
+    // ⌨️
     const moving = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'];
     // 🚶
     if (moving.includes(event.key)) {
-      // 🚫 don't scroll the document
+      // 🚫
       event.preventDefault();
       // 🎯
       const next = moveIconGrid(safeActive, columns, visible.length, event.key);
       // 🎯
       setActive(next);
-      // 🎯 the button for that cell
+      // 🎯
       const cell = gridRef.current?.querySelector<HTMLButtonElement>(`[data-index="${next}"]`);
       // 🎯
       cell?.focus();
@@ -378,126 +470,28 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps) {
       if (cell) scrollCell(cell);
       return;
     }
-    // ⏎ open the inspector on the active cell
+    // ⏎ Space already clicks the button
     if (event.key === 'Enter' && visible[safeActive]) {
-      // 🚫 the button's own click would also select; keep one path
+      // 🚫
       event.preventDefault();
-      // 🔗
+      // 🔗 below 1180 this opens the drawer, because a selection does
       write({ ...state, icon: visible[safeActive].name });
     }
   }
 
-  // ℹ️ the inspector body, shared by the aside and the drawer
-  const inspector = selected ? (
-    <IconInspector icon={selected} variant={state.variant} weight={state.weight} glyph={glyphs?.[selected.name]} labels={labels} />
-  ) : (
-    <p>{labels.none}</p>
-  );
+  // ℹ️ shared body. The aside and the drawer each have their own h2.
+  const body = selected ? (
+    <InspectorBody icon={selected} variant={state.variant} weight={state.weight} glyph={glyphs?.[selected.name]} labels={labels} />
+  ) : null;
 
-  // 🔣 the scrolling column (the document itself stays put)
-  const body = (
-    <div>
-      {/* 🏷️ */}
-      <h1>{labels.title}</h1>
-      {/* 📝 */}
-      <p>{labels.lead}</p>
-      {/* 🔎 📏 🎚️ */}
-      <div className={styles.toolbar}>
-        <div className={styles.filter}>
-          {/* 🔎 */}
-          <AbIcon name="search" svg={search} size={22} />
-          <AbInput
-            id="icon-filter"
-            name="icon-filter"
-            label={labels.filter}
-            placeholder={labels.filterPlaceholder}
-            value={query}
-            onChange={(value) => setQuery(value ?? '')}
-          />
-          {/* ✕ only while a filter is typed */}
-          {query ? <AbIconButton icon="close" label={labels.clear} onClick={() => setQuery('')} /> : null}
-        </div>
-        {/* 🎚️ outlined vs filled, the same shapes glyph in both variants */}
-        <div className={styles.variants} role="group" aria-label={labels.variant} data-ab-part="icon-variant">
-          <AbButton
-            type={state.variant === 'outlined' ? 'filled' : 'outlined'}
-            aria-pressed={state.variant === 'outlined'}
-            label={labels.outlined}
-            startIcon={<AbIcon name="shapes" variant="outlined" svg={shapes} />}
-            onClick={() => write({ ...state, variant: 'outlined' })}
-          />
-          <AbButton
-            type={state.variant === 'filled' ? 'filled' : 'outlined'}
-            aria-pressed={state.variant === 'filled'}
-            label={labels.filled}
-            startIcon={<AbIcon name="shapes" variant="filled" svg={shapes} />}
-            onClick={() => {
-              // ↩️ an outlined-only selection cannot stay selected in the filled view
-              const icon = selected && !selected.filled ? null : state.icon;
-              // 🔗
-              write({ ...state, variant: 'filled', icon });
-            }}
-          />
-        </div>
-        {/* 📏 */}
-        <div className={styles.weight}>
-          <AbIcon name="tune" svg={tune} size={22} />
-          <AbSlider
-            label={labels.weight}
-            showLabel
-            showValue
-            min={100}
-            max={700}
-            step={100}
-            value={state.weight}
-            onChange={(value) => write({ ...state, weight: isIconWeight(value) ? value : ICON_DEFAULT_WEIGHT })}
-          />
-        </div>
-      </div>
-      {/* 🔢 */}
-      <p>{labels.count.replaceAll('{count}', String(visible.length))}</p>
-      {/* 🫥 */}
-      {visible.length === 0 ? <p>{labels.empty}</p> : null}
-      {/* 🔣 roving grid */}
-      <div
-        ref={gridRef}
-        className={styles.grid}
-        aria-label={labels.grid}
-        data-ab-part="icon-grid"
-        onKeyDown={onGridKey}
-      >
-        {visible.map((icon, index) => {
-          // 🖼️
-          const glyph = glyphs?.[icon.name];
-          // 🎯
-          const on = index === safeActive;
-          // 🎯
-          const chosen = icon.name === state.icon;
-          // 🔣
-          return (
-            <button
-              key={icon.name}
-              id={`icon-cell-${icon.name}`}
-              type="button"
-              className={styles.cell}
-              data-index={index}
-              data-icon-name={icon.name}
-              aria-current={chosen ? 'true' : undefined}
-              aria-label={labels.select.replaceAll('{name}', icon.name)}
-              tabIndex={on ? 0 : -1}
-              onClick={() => { setActive(index); write({ ...state, icon: icon.name }); }}
-              onFocus={() => setActive(index)}
-            >
-              {glyph ? <AbIcon name={icon.name} variant={state.variant} weight={state.weight} size={28} svg={glyph} /> : <span className={styles.name}>{icon.name}</span>}
-              <span className={styles.name}>{icon.name}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
+  // 🍞 tablet bar (768–1179). Desktop draws the same trail in the page.
+  const crumbs = [
+    { label: labels.crumbPackages, href: '/#packages' },
+    { label: labels.crumbIcons, href: '/docs/packages/icons' },
+    { label: labels.crumbAll },
+  ];
 
-  // 🧱 main pane + aside pane (the shell places them). The drawer covers < 1180px.
+  // 🔣
   return (
     <>
       <AbMainLayout
@@ -505,25 +499,176 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps) {
         orientation="vertical"
         pageName="icons"
         scrollerLabel={labels.grid}
-        mainHeader={<DocsMainBar crumbs={[{ label: labels.title }]} asideToggle={false} />}
+        mainHeader={<DocsMainBar crumbs={crumbs} asideToggle={false} />}
       >
-        {body}
+        <div className={styles.page}>
+          {/* 🍞 from 1180. Below that the main header owns the trail, and phones keep the mock's header. */}
+          <nav className={styles.crumbs} aria-label={labels.breadcrumb} data-ab-part="icon-crumbs">
+            <AbLink href="/#packages">{labels.crumbPackages}</AbLink>
+            <span aria-hidden="true">›</span>
+            <AbLink href="/docs/packages/icons">{labels.crumbIcons}</AbLink>
+            <span aria-hidden="true">›</span>
+            <b>{labels.crumbAll}</b>
+          </nav>
+          {/* 🏷️ */}
+          <header className={styles.heading}>
+            <h1>{labels.title}</h1>
+            <span className={styles.chip} data-ab-part="icon-count" aria-label={fill(labels.countLabel, { count: String(variantTotal) })}>{variantTotal}</span>
+          </header>
+          {/* 📝 */}
+          <p className={styles.lead}>{labels.lead}</p>
+          <p className={styles.leadMobile}>{labels.leadMobile}</p>
+          {/* 🔎 🎚️ 📏 a column at 390: filter, then variant, then weight. flex-grow stays off. */}
+          <div className={styles.toolbar} data-ab-part="icon-toolbar">
+            <div className={styles.filter} data-ab-part="icon-filter">
+              {/* 🔎 decorative. AbInput's own icon is a nameless disabled button, so this one is hidden from AT. */}
+              <span className={styles.searchGlyph} data-ab-part="icon-search" aria-hidden="true">
+                <AbIcon name="search" svg={search} size={20} />
+              </span>
+              <AbInput
+                id="icon-filter"
+                name="icon-filter"
+                className={styles.field}
+                label={labels.filter}
+                placeholder={labels.filterPlaceholder}
+                value={query}
+                onChange={(value) => setQuery(value ?? '')}
+              />
+              {/* ⌨ the hint leaves once there is text, and the clear button takes its place */}
+              {query ? (
+                <AbIconButton className={styles.clear} icon="close" label={labels.clear} onClick={() => setQuery('')} />
+              ) : (
+                <kbd className={styles.slash}>{labels.hint}</kbd>
+              )}
+            </div>
+            {/* 🎚️ star outlined / star filled */}
+            <div className={styles.variants} role="radiogroup" aria-label={labels.variant} data-ab-part="icon-variant">
+              <button type="button" role="radio" aria-checked={state.variant === 'outlined'} onClick={() => write({ ...state, variant: 'outlined' })}>
+                <AbIcon name="star" variant="outlined" svg={star} size={18} />
+                {labels.outlined}
+                <small>{ICON_OUTLINED_COUNT}</small>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={state.variant === 'filled'}
+                onClick={() => {
+                  // ↩️ an outlined-only selection cannot stay selected
+                  const icon = selected && !selected.filled ? null : state.icon;
+                  // 🔗 the weight stays in the URL so coming back restores it
+                  write({ ...state, variant: 'filled', icon });
+                }}
+              >
+                <AbIcon name="star" variant="filled" svg={star} size={18} />
+                {labels.filled}
+                <small>{ICON_FILLED_COUNT}</small>
+              </button>
+            </div>
+            {/* 📏 one group: tune, label, slider, value. Filled disables it. */}
+            <div className={styles.weight} data-ab-part="icon-weight" data-disabled={state.variant === 'filled' ? 'true' : 'false'}>
+              <AbIcon name="tune" svg={tune} size={22} />
+              <AbSlider
+                className={styles.slider}
+                label={labels.weight}
+                showLabel
+                showValue
+                min={100}
+                max={700}
+                step={100}
+                value={state.weight}
+                disabled={state.variant === 'filled'}
+                formatValue={(value) => `${value}, ${labels.weights[String(value)] ?? ''}`}
+                onChange={(value) => write({ ...state, weight: isIconWeight(value) ? value : ICON_DEFAULT_WEIGHT })}
+              />
+              {state.variant === 'filled' ? <span className={styles.weightHint}>{labels.weightHint}</span> : null}
+            </div>
+          </div>
+          {/* 🔢 */}
+          <div className={styles.results}>
+            <p data-ab-part="icon-results" aria-live="polite">{resultsText}</p>
+            <span className={styles.sort}>{labels.sort}</span>
+          </div>
+          {/* 🫥 clearing the filter does not clear the selection */}
+          {visible.length === 0 ? (
+            <div className={styles.empty} data-ab-part="icon-empty">
+              <div className={styles.emptyIcon}><AbIcon name="search" svg={search} size={32} /></div>
+              <h2>{fill(labels.emptyTitle, { query: query.trim() })}</h2>
+              <p>{labels.emptyHint}</p>
+              <div className={styles.emptyActions}>
+                <AbButton type="filled" label={labels.clear} onClick={() => setQuery('')} />
+                <a className={styles.request} href={ICON_REQUEST_URL}>
+                  <AbIcon name="github" svg={github} size={18} />
+                  {labels.request}
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div ref={gridRef} className={styles.grid} role="grid" aria-label={labels.grid} data-ab-part="icon-grid" onKeyDown={onGridKey}>
+              {Array.from({ length: Math.ceil(visible.length / rowSize) }, (_, row) => (
+                <div key={visible[row * rowSize]?.name ?? row} className={styles.row} role="row">
+                  {visible.slice(row * rowSize, (row + 1) * rowSize).map((icon, column) => {
+                    // 🔢
+                    const index = row * rowSize + column;
+                    // 🖼️
+                    const glyph = glyphs?.[icon.name];
+                    // 🎯
+                    const on = index === safeActive;
+                    // 🎯
+                    const chosen = icon.name === state.icon;
+                    // 🔣
+                    return (
+                      <button
+                        key={icon.name}
+                        id={`icon-cell-${icon.name}`}
+                        type="button"
+                        role="gridcell"
+                        className={styles.cell}
+                        data-index={index}
+                        data-icon-name={icon.name}
+                        aria-selected={chosen}
+                        aria-label={fill(labels.select, { name: icon.name })}
+                        title={icon.name}
+                        tabIndex={on ? 0 : -1}
+                        onClick={() => { setActive(index); write({ ...state, icon: icon.name }); }}
+                        onFocus={() => setActive(index)}
+                      >
+                        {glyph ? <AbIcon name={icon.name} variant={state.variant} weight={state.variant === 'filled' ? undefined : state.weight} size={28} svg={glyph} /> : null}
+                        <span className={styles.name}>{icon.name}</span>
+                        {chosen ? <span className={styles.tick} aria-hidden="true"><AbIcon name="check" variant="outlined" svg={check} size={14} /></span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        {/* 🚪 below 1180. Labelled by its own h2, not a second "Icon details". */}
         <AbDrawer
           open={Boolean(selected) && !wide}
           onClose={() => write({ ...state, icon: null })}
           side="right"
           tier="aside"
-          title={labels.inspector}
+          size="296px"
+          aria-labelledby={selected ? 'icon-drawer-title' : undefined}
+          aria-label={selected ? undefined : labels.selected}
+          headerStart={selected ? <InspectorHeading id="icon-drawer-title" name={selected.name} caption={labels.selected} /> : null}
           closeLabel={labels.close}
           closeIcon={<AbIcon name="close" variant="outlined" svg={close} />}
           returnFocus={selected ? `#icon-cell-${selected.name}` : undefined}
         >
-          {inspector}
+          {body}
         </AbDrawer>
       </AbMainLayout>
-      {/* 💻 visible from 1180px; the shell hides this pane below that */}
-      <AbAsideLayout orientation="vertical" aria-label={labels.inspector} pageName="icons">
-        {inspector}
+      {/* 💻 from 1180. Its h2 is a different id from the drawer's. */}
+      <AbAsideLayout
+        orientation="vertical"
+        pageName="icons"
+        aria-labelledby={selected ? 'icon-aside-title' : undefined}
+        aria-label={selected ? undefined : labels.selected}
+      >
+        {selected ? <InspectorHeading id="icon-aside-title" name={selected.name} caption={labels.selected} /> : <p>{labels.none}</p>}
+        {body}
       </AbAsideLayout>
     </>
   );

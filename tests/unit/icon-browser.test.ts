@@ -41,6 +41,8 @@
 
 
 // import the test helpers 🧪
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // import the rules 🔣
 import {
@@ -49,6 +51,7 @@ import {
   ICON_OUTLINED_COUNT,
   filterIcons,
   iconBrowserSearch,
+  iconJsx,
   iconKeywords,
   moveIconGrid,
   parseIconBrowserState,
@@ -81,9 +84,18 @@ describe('icon keywords and filter 🔎', () => {
     // 🔎 circle finds account_circle
     expect(filterIcons(SAMPLE, 'circle', 'outlined').map((icon) => icon.name)).toEqual(['account_circle']);
     // ⬛ check has no filled drawing
-    expect(filterIcons(SAMPLE, '', 'filled').map((icon) => icon.name)).toEqual(['home', 'account_circle']);
+    expect(filterIcons(SAMPLE, '', 'filled').map((icon) => icon.name)).toEqual(['account_circle', 'home']);
     // 🔤 case is ignored
     expect(filterIcons(SAMPLE, 'HOME', 'outlined').map((icon) => icon.name)).toEqual(['home']);
+    // 🔤 A–Z, not the catalog's input order
+    expect(filterIcons(SAMPLE, '', 'outlined').map((icon) => icon.name)).toEqual(['account_circle', 'check', 'home']);
+  });
+
+  it('writes weight for outlined icons and leaves it off a filled one', () => {
+    // 🖊️ the default stop is still written
+    expect(iconJsx('bolt', 'outlined', 200)).toBe('<AbIcon name="bolt" weight={200} />');
+    // ⬛ no weight axis
+    expect(iconJsx('bolt', 'filled', 200)).toBe('<AbIcon name="bolt" variant="filled" />');
   });
 });
 
@@ -157,6 +169,17 @@ describe('icons search index 🔎', () => {
     const json = JSON.stringify(buildIconsIndex(readIconCatalog()));
     // 🚨 a 1-byte cap cannot hold it
     expect(() => assertIconsIndex(json, 1)).toThrow(/over the 1 byte/);
+  });
+
+  it('every glyph the mocks use is in the installed set', () => {
+    // 🔣 the designer's list, checked against 0.3.1 rather than redrawn
+    const used = JSON.parse(readFileSync(join(process.cwd(), 'tests/fixtures/glyphs-used.json'), 'utf8')) as string[];
+    // 📖
+    const names = new Set(readIconCatalog().map((icon) => icon.name));
+    // ✅
+    expect(used.filter((name) => !names.has(name))).toEqual([]);
+    // ⭐ the variant toggle needs a filled star
+    expect(readIconCatalog().find((icon) => icon.name === 'star')?.filled).toBe(true);
   });
 
   it('limits drawer hits and links them to /icons', () => {

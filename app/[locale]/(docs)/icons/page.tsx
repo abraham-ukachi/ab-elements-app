@@ -107,24 +107,47 @@ export default async function IconsPage({ params }: IconsPageProps): Promise<Rea
   const labels = {
     title: t('title'), // 🏷️
     lead: t('lead', { outlined: catalog.length, filled }), // 📝
+    leadMobile: t('leadMobile'), // 📱
+    crumbPackages: t('crumbPackages'), // 🍞
+    crumbIcons: t('crumbIcons'), // 🍞
+    crumbAll: t('crumbAll'), // 🍞
+    breadcrumb: t('breadcrumb'), // 🍞
     filter: t('filter'), // 🔎
     filterPlaceholder: t('filterPlaceholder'), // 🔎
+    hint: t('hint'), // ⌨
     clear: t('clear'), // ✕
     variant: t('variant'), // 🎚️
     outlined: t('outlined'), // 🖊️
     filled: t('filled'), // ⬛
     weight: t('weight'), // 📏
+    weightHint: t('weightHint'), // 📏
+    weights: {
+      100: t('weights.100'), 200: t('weights.200'), 300: t('weights.300'), 400: t('weights.400'),
+      500: t('weights.500'), 600: t('weights.600'), 700: t('weights.700'),
+    }, // 📏
     grid: t('grid'), // 🔣
-    empty: t('empty'), // 🫥
-    inspector: t('inspector'), // ℹ️
+    sort: t('sort'), // 🔤
+    results: t('results'), // 🔢
+    matches: t('matches'), // 🔢
+    emptyTitle: t('emptyTitle'), // 🫥
+    emptyHint: t('emptyHint'), // 🫥
+    request: t('request'), // 🐙
+    selected: t('selected'), // ℹ️
     close: t('close'), // ✕
     copyJsx: t('copyJsx'), // 💻
     copyImport: t('copyImport'), // 📦
-    copySvg: t('copySvg'), // ⬇️
+    copySvg: t('copySvg'), // 💻
     copied: t('copied'), // ✅
     select: t('select'), // 🎯 {name}
     none: t('none'), // 🫥
-    count: t('count'), // 🔢 {count}
+    countLabel: t('countLabel'), // 🔢
+    metaVariant: t('metaVariant'), // 🎚️
+    metaWeight: t('metaWeight'), // 📏
+    metaFilled: t('metaFilled'), // ⬛
+    available: t('available'), // ✅
+    outlinedOnly: t('outlinedOnly'), // 🖊️
+    fixedFilled: t('fixedFilled'), // ⬛
+    sizes: t('sizes'), // 📐
   };
   // 🔣 useSearchParams needs a suspense boundary
   return (

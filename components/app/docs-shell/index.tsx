@@ -108,7 +108,7 @@ import { querySearchHits, suggestCachedSearch, toSearchGroups, warmSearchIndex }
 // import the main-pane scroll for a `#hash` result 📜
 import { scrollSearchHit } from '@/lib/search-scroll';
 // import the repo URL (the GitHub button) 🐙
-import { GITHUB_URL } from '@/lib/nav';
+import { GITHUB_URL, bottomPackagesActive, shellActiveHref } from '@/lib/nav';
 
 
 // 🏷️ every (already translated) label the shell needs, built by the server layout
@@ -327,6 +327,8 @@ function ShellBar({ topLinks }: Readonly<{ topLinks: { href: string; label: stri
       //    `hotkey={false}` is what turns the listener off. `shortcut` only paints ⌘K / Ctrl+K ⌨️
       search={<SearchField label={labels.search} />}
       nav={topLinks}
+      // 🎯 Packages lights up on package pages, Icons on /icons, without moving the Home anchors
+      activeHref={shellActiveHref(pathname)}
       labels={{ nav: labels.nav, more: labels.more }}
       // 🎯 spec order: [nav] · divider · GitHub · globe · theme pill
       actions={
@@ -405,7 +407,18 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
   const navSections = useMemo(() => sections.map((section) => ({
     id: section.id ?? section.label ?? 'nav',
     label: section.label,
-    items: section.items.map((item) => ({ href: item.href, label: String(item.label ?? ''), icon: item.icon, meta: typeof item.badge === 'string' ? item.badge : undefined })),
+    // 🌳 the drawer has no nested rows, so a package's children follow the parent
+    items: section.items.flatMap((item) => {
+      const row = { href: item.href, label: String(item.label ?? ''), icon: item.icon, meta: typeof item.badge === 'string' ? item.badge : undefined, exact: item.exact };
+      const children = (item.items ?? []).map((child) => ({
+        href: child.href,
+        label: String(child.label ?? ''),
+        icon: child.icon,
+        meta: typeof child.badge === 'string' ? child.badge : undefined,
+        exact: child.exact,
+      }));
+      return [row, ...children];
+    }),
   })), [sections]);
 
   // 🔎 the index: async, so the drawer shows "Searching…" (aria-busy) and, on failure, offline / retry
@@ -471,7 +484,7 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
               />
             }
             // 📱 Home · Packages · Search · Profile: no pill, 25px icons, translucent + blur
-            navBar={<AbNavbar items={tabs} label={labels.bottomBar} indicator="none" blur />}
+            navBar={<AbNavbar items={tabs} label={labels.bottomBar} indicator="none" blur activeHref={bottomPackagesActive(pathname) ? '/#packages' : undefined} />}
           >
             {children}
           </AbAppLayout>

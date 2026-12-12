@@ -71,6 +71,8 @@ export const GITHUB_URL = 'https://github.com/abraham-ukachi/ab-elements-app';
 export const TOP_LINKS: readonly ShellNavLink[] = [
   { id: 'packages', href: '/#packages', label: 'nav.packages', ready: true },
   { id: 'guides', href: '/#guides', label: 'nav.guides', ready: true },
+  // 🔣 the browser, one click away from 1180px up (the bar itself is hidden below that)
+  { id: 'icons', href: '/icons', label: 'nav.icons', ready: true },
   { id: 'changelog', href: '/changelog', label: 'nav.changelog', ready: true },
 ];
 
@@ -95,8 +97,7 @@ export const SIDEBAR_SECTIONS: readonly ShellNavSection[] = [
       { id: 'iconsFonts', href: '/docs/guides/icons-fonts', label: 'sidebar.items.iconsFonts', icon: 'match_case', ready: true },
       // 📐 the layout rule replaces the deferred PWA row here: four guide rows put the last label under the sidebar footer at 1280×720
       { id: 'layoutRule', href: '/docs/guides/layout-rule', label: 'sidebar.items.layoutRule', icon: 'widgets', ready: true },
-      // 🔣 the icon browser (0.2.38). `interests` is already in the shell registry.
-      { id: 'icons', href: '/icons', label: 'sidebar.items.icons', icon: 'interests', ready: true },
+      // 🔣 the browser lives under Packages › Icons. This row stays the Icons & fonts guide.
     ],
   },
 ];
@@ -108,6 +109,50 @@ export const BOTTOM_TABS: readonly (ShellNavLink | ShellNavButton)[] = [
   { id: 'search', kind: 'button', label: 'bottomBar.search', icon: 'search', ready: true }, // 🔎 opens the search drawer
   { id: 'profile', kind: 'button', label: 'bottomBar.profile', icon: 'person', ready: true }, // 👤 Profile → Settings (spec §1) until accounts (P7)
 ];
+
+
+// 🔣 Packages › Icons expands into the package page and the browser
+export const ICONS_PACKAGE_HREF = '/docs/packages/icons';
+
+// 🔣 the browser route
+export const ICONS_BROWSER_HREF = '/icons';
+
+
+/**
+ * `shellActiveHref` - which top-bar link is current 🔝
+ *
+ * Packages and Guides still jump to Home's anchors. On a package page Packages is current,
+ * on a guide Guides is current, and on `/icons` the Icons link is current.
+ *
+ * @param { string } path - locale-free path
+ * @returns { string | undefined }
+ */
+export function shellActiveHref(path: string): string | undefined {
+  // 🔣
+  if (path === ICONS_BROWSER_HREF) return ICONS_BROWSER_HREF;
+  // 📦
+  if (path.startsWith('/docs/packages')) return '/#packages';
+  // 📚
+  if (path.startsWith('/docs/guides')) return '/#guides';
+  // 🗒️
+  if (path === '/changelog') return '/changelog';
+  // 🏠
+  return undefined;
+}
+
+
+/**
+ * `bottomPackagesActive` - the Packages tab is current on the browser and on package pages 📱
+ *
+ * The tab still opens Home's packages grid. It only lights up on these routes.
+ *
+ * @param { string } path - locale-free path
+ * @returns { boolean }
+ */
+export function bottomPackagesActive(path: string): boolean {
+  // 🔣 📦
+  return path === ICONS_BROWSER_HREF || path.startsWith('/docs/packages');
+}
 
 
 /**

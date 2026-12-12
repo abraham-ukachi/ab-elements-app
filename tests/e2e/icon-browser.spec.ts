@@ -46,7 +46,7 @@ import { expect, test } from '@playwright/test';
 // import axe 🪓
 import AxeBuilder from '@axe-core/playwright';
 // import the splash-skipping opener 🚪
-import { openPage } from './layout-helpers.ts';
+import { openPage, swipe } from './layout-helpers.ts';
 // import the folder helper 📁
 import { mkdirSync } from 'node:fs';
 // import path joining 🧭
@@ -101,17 +101,13 @@ for (const width of WIDTHS) {
         // 💻 from 1180 the aside is on screen and the drawer is shut
         if (width >= 1180) {
           // ℹ️
-          await expect(page.getByRole('complementary', { name: 'Icon details' })).toBeVisible();
+          await expect(page.getByRole('complementary', { name: 'home' })).toBeVisible();
           // 🚪
           await expect(page.getByRole('dialog')).toHaveCount(0);
         } else {
-          // 🚪 the right drawer
-          await expect(page.getByRole('dialog', { name: 'Icon details' })).toBeVisible();
+          // 🚪 the right drawer, named by the icon
+          await expect(page.getByRole('dialog', { name: 'home' })).toBeVisible();
         }
-        // 📸 the two widths the report asks for, before we scroll the pane
-        if (width === 390) await page.getByRole('dialog', { name: 'Icon details' }).screenshot({ path: join(ARTIFACTS, `icons-${theme}-${width}.png`) });
-        // 📸 the whole laptop, aside included
-        if (width === 1920) await page.screenshot({ path: join(ARTIFACTS, `icons-${theme}-${width}.png`) });
         // 📜 scroll the pane
         await page.locator('[data-ab-part="main-content"]').evaluate((node) => { node.scrollTop = 400; });
         // 🪟 the document did not move
@@ -143,7 +139,7 @@ test.describe('icons controls 🔣', () => {
     // 🚪
     await openPage(page, '/icons');
     // 🎚️
-    await page.getByRole('button', { name: 'Filled' }).click();
+    await page.getByRole('radio', { name: /Filled/ }).click();
     // 🔗
     await expect(page).toHaveURL(/variant=filled/);
     // 🚫
@@ -199,7 +195,7 @@ test.describe('icons controls 🔣', () => {
     // 🚪
     await openPage(page, '/icons?icon=home');
     // 🚪
-    const dialog = page.getByRole('dialog', { name: 'Icon details' });
+    const dialog = page.getByRole('dialog', { name: 'home' });
     // ⏳
     await expect(dialog).toBeVisible();
     // ⎋
@@ -261,10 +257,226 @@ test.describe('icons axe 🪓', () => {
     // 📱
     await page.setViewportSize({ width: 390, height: 844 });
     // ⏳ the drawer
-    await expect(page.getByRole('dialog', { name: 'Icon details' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'home' })).toBeVisible();
     // 🪓
     const narrow = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     // 🚨
     expect(narrow.violations.filter((item) => BLOCKING.has(item.impact ?? ''))).toEqual([]);
+  });
+});
+
+
+test.describe('icons design 🎨', () => {
+  // 📏 the label sits with the slider, and the field label sits above the placeholder
+  test('labels sit with their controls', async ({ page }) => {
+    // 💻
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // 🚪
+    await openPage(page, '/icons?icon=bolt');
+    // 🏷️
+    const title = await page.getByRole('heading', { level: 1, name: 'Icons' }).boundingBox();
+    // 📏
+    const labelBox = await page.locator('label', { hasText: 'Weight' }).boundingBox();
+    // 📏
+    const sliderBox = await page.getByRole('slider', { name: 'Weight' }).boundingBox();
+    // 📌 the label is below the title, not stuck above it
+    expect(labelBox!.y).toBeGreaterThan((title?.y ?? 0) + (title?.height ?? 0) - 4);
+    // 📏 the label and the track share the weight group
+    const group = await page.locator('[data-ab-part="icon-weight"]').boundingBox();
+    expect(labelBox!.y).toBeGreaterThanOrEqual((group?.y ?? 0) - 2);
+    expect(labelBox!.y).toBeLessThan((group?.y ?? 0) + (group?.height ?? 0));
+    expect(sliderBox!.y).toBeLessThan((group?.y ?? 0) + (group?.height ?? 0));
+    // 🔎 the field label ends at or above the text box
+    const fieldLabel = await page.locator('label[for="icon-filter"]').boundingBox();
+    const field = await page.locator('#icon-filter').boundingBox();
+    expect(fieldLabel!.y + fieldLabel!.height).toBeLessThanOrEqual(field!.y + 4);
+    // 🔎 the search glyph lines up with the text box
+    const glyphBox = await page.locator('[data-ab-part="icon-search"]').boundingBox();
+    const glyphMid = (glyphBox?.y ?? 0) + (glyphBox?.height ?? 0) / 2;
+    const fieldMid = (field?.y ?? 0) + (field?.height ?? 0) / 2;
+    expect(Math.abs(glyphMid - fieldMid)).toBeLessThan(14);
+  });
+
+  // 📱 the toolbar stacks, and the filter box stays short
+  test('toolbar stacks at 390 and stays one row at 1920', async ({ page }) => {
+    // 📱
+    await page.setViewportSize({ width: 390, height: 844 });
+    // 🚪
+    await openPage(page, '/icons');
+    // 📐
+    const filter = await page.locator('[data-ab-part="icon-filter"]').boundingBox();
+    const variant = await page.locator('[data-ab-part="icon-variant"]').boundingBox();
+    const weight = await page.locator('[data-ab-part="icon-weight"]').boundingBox();
+    // 📏 the filter is the field, not a stretched column
+    expect(filter!.height).toBeLessThan(160);
+    // ⬇️ variant under the filter, weight under the variant
+    expect(variant!.y).toBeGreaterThan(filter!.y + filter!.height - 4);
+    expect(weight!.y).toBeGreaterThan(variant!.y + variant!.height - 4);
+    // ↔️ each control is essentially the content width
+    expect(variant!.width).toBeGreaterThan(300);
+    expect(weight!.width).toBeGreaterThan(300);
+    // 💻 one row
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const wideFilter = await page.locator('[data-ab-part="icon-filter"]').boundingBox();
+    const wideVariant = await page.locator('[data-ab-part="icon-variant"]').boundingBox();
+    const filterBottom = wideFilter!.y + wideFilter!.height;
+    const variantBottom = wideVariant!.y + wideVariant!.height;
+    expect(Math.abs(filterBottom - variantBottom)).toBeLessThan(20);
+  });
+
+  // ⬛ filled turns the weight off and the JSX drops weight
+  test('filled disables weight and omits it from the JSX', async ({ page, context }) => {
+    // 📋
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    // 💻
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // 🚪 bolt has a filled drawing
+    await openPage(page, '/icons?icon=bolt');
+    // 🎚️
+    await page.getByRole('radio', { name: /Filled/ }).click();
+    // 🚫
+    await expect(page.getByRole('slider', { name: 'Weight' })).toBeDisabled();
+    // 📏
+    await expect(page.locator('[data-ab-part="icon-weight"]')).toContainText('Outlined only');
+    // 💻
+    await page.getByRole('button', { name: 'Copy JSX' }).click();
+    // 📋
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    // ⬛
+    expect(text).toBe('<AbIcon name="bolt" variant="filled" />');
+  });
+
+  // ✅ one button at a time, and the live region says so
+  test('copied state is one button and is announced', async ({ page, context }) => {
+    // 📋
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    // 💻
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // 🚪
+    await openPage(page, '/icons?icon=bolt');
+    // 💻
+    await page.getByRole('button', { name: 'Copy JSX' }).click();
+    // ✅
+    await expect(page.getByRole('button', { name: 'Copied' })).toHaveCount(1);
+    // ♿
+    await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Copied' })).toBeVisible();
+    // 📦 the first button steps down
+    await page.getByRole('button', { name: 'Copy import' }).click();
+    // ✅
+    await expect(page.getByRole('button', { name: 'Copied' })).toHaveCount(1);
+    // 💻
+    await expect(page.getByRole('button', { name: 'Copy JSX' })).toBeVisible();
+  });
+
+  // 🫥 Clear filter keeps the selection
+  test('empty state clears the filter and keeps the icon', async ({ page }) => {
+    // 💻
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // 🚪
+    await openPage(page, '/icons?icon=bolt');
+    // 🔤
+    await page.getByLabel('Filter icons').fill('zzzz-no-such-icon');
+    // 🫥
+    await expect(page.locator('[data-ab-part="icon-empty"]')).toBeVisible();
+    // ✕ the empty-state action, not the field's clear
+    await page.locator('[data-ab-part="icon-empty"]').getByRole('button', { name: 'Clear filter' }).click();
+    // 🔤
+    await expect(page.getByLabel('Filter icons')).toHaveValue('');
+    // 🎯
+    await expect(page).toHaveURL(/icon=bolt/);
+    await expect(page.locator('#icon-cell-bolt')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  // 🔢 the chip is the variant total, and the grid is A–Z
+  test('count chip and A–Z order', async ({ page }) => {
+    // 💻
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // 🚪
+    await openPage(page, '/icons');
+    // 🔢
+    await expect(page.locator('[data-ab-part="icon-count"]')).toHaveText('275');
+    // 🔤 the first cell is the first name
+    await expect(page.locator('[data-ab-part="icon-grid"] button').first()).toHaveAttribute('data-icon-name', 'account_circle');
+    // 🎚️
+    await page.getByRole('radio', { name: /Filled/ }).click();
+    // 🔢
+    await expect(page.locator('[data-ab-part="icon-count"]')).toHaveText('248');
+  });
+});
+
+
+test.describe('icons nav 🧭', () => {
+  // 🖥️ sidebar, top bar and breadcrumbs
+  test('desktop nav', async ({ page }) => {
+    // 💻
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // 🚪
+    await openPage(page, '/icons?icon=bolt');
+    // 🔣 All icons, not a guide
+    const sidebar = page.locator('[data-ab-part="sidebar"]');
+    await expect(sidebar.getByRole('link', { name: 'All icons' })).toHaveAttribute('href', '/icons');
+    await expect(sidebar.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/docs/packages/icons');
+    await expect(sidebar.getByRole('link', { name: 'Icons & fonts' })).toHaveAttribute('href', '/docs/guides/icons-fonts');
+    // 🔝 the top bar link is current
+    const top = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Icons' });
+    await expect(top).toBeVisible();
+    await expect(top).toHaveAttribute('aria-current', 'page');
+    // 🍞
+    await expect(page.locator('[data-ab-part="icon-crumbs"]')).toContainText('All icons');
+    // 📦 the package page card
+    await openPage(page, '/docs/packages/icons');
+    await expect(page.locator('[data-ab-part="browse-icons"]')).toBeVisible();
+    await expect(page.locator('[data-ab-part="browse-icons"]')).toHaveAttribute('href', '/icons');
+  });
+
+  // 📱 the top bar is gone, the drawer lists All icons, Packages is current
+  test('mobile nav', async ({ page }) => {
+    // 📱
+    await page.setViewportSize({ width: 390, height: 844 });
+    // 🚪
+    await openPage(page, '/icons');
+    // 🔝 no top-bar Icons link on screen
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Icons' })).toBeHidden();
+    // 📦
+    await expect(page.locator('[data-ab-part="bottomBar"] a[href="/#packages"]')).toHaveAttribute('aria-current', 'page');
+    // ⬅️
+    await swipe(page, 4, 260, 420);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'All icons' })).toHaveAttribute('href', '/icons');
+    await expect(dialog.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/docs/packages/icons');
+  });
+});
+
+
+test.describe('icons screenshots 📸', () => {
+  // 📸 the states the mocks use
+  test('the four review frames', async ({ page }) => {
+    // 💻 bolt, outlined, weight 200
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openPage(page, '/icons?icon=bolt');
+    await expect(page.locator('#icon-cell-bolt')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#icon-cell-bolt svg').first()).toBeVisible();
+    await expect(page.locator('[data-ab-part="icon-inspector"] svg').first()).toBeVisible();
+    await page.screenshot({ path: join(ARTIFACTS, 'icons-1920-light.png') });
+    // 📱 dark grid, nothing selected
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, '/icons');
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('[data-ab-part="icon-grid"] svg').first()).toBeVisible();
+    await page.screenshot({ path: join(ARTIFACTS, 'icons-390-dark.png') });
+    // 🚪 rocket_launch in the drawer, light
+    await page.getByRole('button', { name: 'Switch to light theme' }).click();
+    await openPage(page, '/icons?icon=rocket_launch');
+    const drawer = page.getByRole('dialog', { name: 'rocket_launch' });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator('svg').first()).toBeVisible();
+    await page.screenshot({ path: join(ARTIFACTS, 'drawer-390-light.png') });
+    // 📦 the package page at 1180
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await openPage(page, '/docs/packages/icons');
+    await expect(page.locator('[data-ab-part="browse-icons"]')).toBeVisible();
+    await page.screenshot({ path: join(ARTIFACTS, 'nav-package-page-1180-light.png') });
   });
 });
