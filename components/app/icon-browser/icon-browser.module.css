@@ -358,7 +358,16 @@
   overflow-x: auto;
 }
 
-.copies { display: flex; flex-direction: column; gap: 8px; }
+/* 📋 the button already reads these tokens. 44px at every width (no touch override) and 14px of inline padding.
+   Font size, weight, gap and the dark primary fill stay on the package and the theme. */
+.copies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  --ab-button-height: 44px;
+  --ab-button-height-touch: 44px;
+  --ab-button-padding-inline: 14px;
+}
 
 .copied {
   --ab-button-text-color: light-dark(#566a58, #8fa491);

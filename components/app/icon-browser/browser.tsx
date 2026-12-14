@@ -309,25 +309,38 @@ function InspectorBody({
       <pre className={styles.snippet} tabIndex={0} aria-label={labels.copyJsx}><code>{iconJsx(icon.name, variant, weight)}</code></pre>
       {/* 📋 */}
       <div className={styles.copies}>
+        {/* 📋 one package scale for all three (`shape="rounded"` `size="md"`: weight 650).
+            Height and padding come from the button tokens on `.copies` (44px, 14px). The package
+            still hard-codes the type: 14px from 768px up, 14.5px below, line-height 1, gap 6px.
+            Dark primary stays `--ab-color-btn` (#8b6340), not the accent text. */}
         <AbButton
           type="filled"
+          rounded={false}
+          shape="rounded"
+          size="md"
           className={shown === 'jsx' ? styles.copied : undefined}
           label={shown === 'jsx' ? labels.copied : labels.copyJsx}
-          startIcon={<AbIcon name={shown === 'jsx' ? 'check' : 'content_copy'} variant="outlined" svg={shown === 'jsx' ? check : contentCopy} />}
+          startIcon={<AbIcon name={shown === 'jsx' ? 'check' : 'content_copy'} variant="outlined" svg={shown === 'jsx' ? check : contentCopy} size={18} />}
           onClick={() => { void onCopy('jsx', iconJsx(icon.name, variant, weight)); }}
         />
         <AbButton
-          type="outlined"
+          type="secondary"
+          rounded={false}
+          shape="rounded"
+          size="md"
           className={shown === 'import' ? styles.copied : undefined}
           label={shown === 'import' ? labels.copied : labels.copyImport}
-          startIcon={<AbIcon name={shown === 'import' ? 'check' : 'package_2'} variant="outlined" svg={shown === 'import' ? check : package2} />}
+          startIcon={<AbIcon name={shown === 'import' ? 'check' : 'package_2'} variant="outlined" svg={shown === 'import' ? check : package2} size={18} />}
           onClick={() => { void onCopy('import', importFor(icon.name)); }}
         />
         <AbButton
-          type="outlined"
+          type="secondary"
+          rounded={false}
+          shape="rounded"
+          size="md"
           className={shown === 'svg' ? styles.copied : undefined}
           label={shown === 'svg' ? labels.copied : labels.copySvg}
-          startIcon={<AbIcon name={shown === 'svg' ? 'check' : 'code'} variant="outlined" svg={shown === 'svg' ? check : code} />}
+          startIcon={<AbIcon name={shown === 'svg' ? 'check' : 'code'} variant="outlined" svg={shown === 'svg' ? check : code} size={18} />}
           onClick={() => { void onCopy('svg', svg); }}
         />
         {/* ♿ one announcement */}

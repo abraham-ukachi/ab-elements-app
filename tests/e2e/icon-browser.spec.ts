@@ -387,6 +387,36 @@ test.describe('icons design 🎨', () => {
     await expect(page.locator('#icon-cell-bolt')).toHaveAttribute('aria-selected', 'true');
   });
 
+  // 🔤 the three copy buttons share one size and one weight at each width
+  test('copy buttons share one type scale', async ({ page }) => {
+    // 🏷️
+    const names = ['Copy JSX', 'Copy import', 'Copy SVG'] as const;
+    // 📐
+    const read = async () => {
+      const rows = [];
+      for (const name of names) {
+        const button = page.getByRole('button', { name, exact: true }).locator('visible=true').first();
+        rows.push(await button.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return { size: style.fontSize, weight: String(style.fontWeight) };
+        }));
+      }
+      return rows;
+    };
+    // 💻
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openPage(page, '/icons?icon=bolt');
+    const wide = await read();
+    expect(new Set(wide.map((row) => row.size)).size).toBe(1);
+    expect(new Set(wide.map((row) => row.weight)).size).toBe(1);
+    // 📱
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, '/icons?icon=bolt');
+    const narrow = await read();
+    expect(new Set(narrow.map((row) => row.size)).size).toBe(1);
+    expect(new Set(narrow.map((row) => row.weight)).size).toBe(1);
+  });
+
   // 🔢 the chip is the variant total, and the grid is A–Z
   test('count chip and A–Z order', async ({ page }) => {
     // 💻
@@ -458,25 +488,25 @@ test.describe('icons screenshots 📸', () => {
     await expect(page.locator('#icon-cell-bolt')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#icon-cell-bolt svg').first()).toBeVisible();
     await expect(page.locator('[data-ab-part="icon-inspector"] svg').first()).toBeVisible();
-    await page.screenshot({ path: join(ARTIFACTS, 'icons-1920-light.png') });
+    await page.screenshot({ path: join(ARTIFACTS, '01-icons-1920-light.png') });
     // 📱 dark grid, nothing selected
     await page.setViewportSize({ width: 390, height: 844 });
     await openPage(page, '/icons');
     await page.getByRole('button', { name: 'Switch to dark theme' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('[data-ab-part="icon-grid"] svg').first()).toBeVisible();
-    await page.screenshot({ path: join(ARTIFACTS, 'icons-390-dark.png') });
+    await page.screenshot({ path: join(ARTIFACTS, '08-icons-390-dark.png') });
     // 🚪 rocket_launch in the drawer, light
     await page.getByRole('button', { name: 'Switch to light theme' }).click();
     await openPage(page, '/icons?icon=rocket_launch');
     const drawer = page.getByRole('dialog', { name: 'rocket_launch' });
     await expect(drawer).toBeVisible();
     await expect(drawer.locator('svg').first()).toBeVisible();
-    await page.screenshot({ path: join(ARTIFACTS, 'drawer-390-light.png') });
+    await page.screenshot({ path: join(ARTIFACTS, '13-drawer-390-light.png') });
     // 📦 the package page at 1180
     await page.setViewportSize({ width: 1180, height: 820 });
     await openPage(page, '/docs/packages/icons');
     await expect(page.locator('[data-ab-part="browse-icons"]')).toBeVisible();
-    await page.screenshot({ path: join(ARTIFACTS, 'nav-package-page-1180-light.png') });
+    await page.screenshot({ path: join(ARTIFACTS, '19-nav-package-page-1180-light.png') });
   });
 });
