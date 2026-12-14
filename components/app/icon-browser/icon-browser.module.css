@@ -335,6 +335,27 @@
   overflow-wrap: anywhere;
 }
 
+/* 🫥 nothing selected: the caption, a 40px muted glyph, then a 14px muted line */
+.asideEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--ab-color-muted);
+}
+
+.asideGlyph { display: flex; color: var(--ab-color-muted); }
+
+.asideHint {
+  margin: 0;
+  max-width: 28ch;
+  color: var(--ab-color-muted);
+  font-family: var(--ab-font-body, Inter, sans-serif);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
 .preview {
   display: grid;
   place-items: center;

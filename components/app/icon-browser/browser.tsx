@@ -61,6 +61,7 @@ import star from 'ab-nextjs-icons/ab-icons/icons/star';
 import code from 'ab-nextjs-icons/ab-icons/icons/code';
 import package2 from 'ab-nextjs-icons/ab-icons/icons/package_2';
 import github from 'ab-nextjs-icons/ab-icons/icons/github';
+import interests from 'ab-nextjs-icons/ab-icons/icons/interests';
 // 🧩
 import { AbIcon, registerAbIcons } from 'ab-nextjs-components/ab-icon';
 import AbButton from 'ab-nextjs-components/ab-button';
@@ -106,6 +107,7 @@ registerAbIcons({
   code, // 💻 Copy SVG
   package_2: package2, // 📦
   github, // 🐙 the request link
+  interests, // 🗂️ the empty-aside placeholder
 });
 
 
@@ -720,7 +722,16 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
         aria-labelledby={selected ? 'icon-aside-title' : undefined}
         aria-label={selected ? undefined : labels.selected}
       >
-        {selected ? <InspectorHeading id="icon-aside-title" name={selected.name} caption={labels.selected} /> : <p>{labels.none}</p>}
+        {selected ? <InspectorHeading id="icon-aside-title" name={selected.name} caption={labels.selected} /> : (
+          // 🫥 same caption as a selection, then a muted glyph and the hint
+          <div className={styles.asideEmpty} data-ab-part="icon-aside-empty">
+            <p className={styles.caption}>{labels.selected}</p>
+            <span className={styles.asideGlyph} aria-hidden="true">
+              <AbIcon name="interests" svg={interests} size={40} />
+            </span>
+            <p className={styles.asideHint} data-ab-part="icon-aside-hint">{labels.none}</p>
+          </div>
+        )}
         {body}
       </AbAsideLayout>
     </>
