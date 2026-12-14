@@ -79,9 +79,8 @@ import { getAbMainScroller } from 'ab-nextjs-components/ab-toc';
 // 🔣
 import {
   ICON_DEFAULT_WEIGHT,
-  ICON_FILLED_COUNT,
-  ICON_OUTLINED_COUNT,
   filterIcons,
+  iconCatalogCounts,
   iconBrowserSearch,
   iconJsx,
   isIconWeight,
@@ -377,8 +376,9 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
   const visible = useMemo(() => filterIcons(catalog, query, state.variant), [catalog, query, state.variant]);
   // 🔣
   const selected = catalog.find((icon) => icon.name === state.icon) ?? null;
-  // 🔢 the chip is the variant total, not the filtered count
-  const variantTotal = state.variant === 'filled' ? ICON_FILLED_COUNT : ICON_OUTLINED_COUNT;
+  // 🔢 the chip is the variant total, not the filtered count. Both totals come from the catalog.
+  const catalogCounts = useMemo(() => iconCatalogCounts(catalog), [catalog]);
+  const variantTotal = state.variant === 'filled' ? catalogCounts.filled : catalogCounts.outlined;
   // 🔢
   const resultsText = query.trim()
     ? fill(labels.matches, { count: String(visible.length), query: query.trim() })
@@ -546,7 +546,7 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
               <button type="button" role="radio" aria-checked={state.variant === 'outlined'} onClick={() => write({ ...state, variant: 'outlined' })}>
                 <AbIcon name="star" variant="outlined" svg={star} size={18} />
                 {labels.outlined}
-                <small>{ICON_OUTLINED_COUNT}</small>
+                <small>{catalogCounts.outlined}</small>
               </button>
               <button
                 type="button"
@@ -561,7 +561,7 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
               >
                 <AbIcon name="star" variant="filled" svg={star} size={18} />
                 {labels.filled}
-                <small>{ICON_FILLED_COUNT}</small>
+                <small>{catalogCounts.filled}</small>
               </button>
             </div>
             {/* 📏 one group: tune, label, slider, value. Filled disables it. */}

@@ -499,6 +499,7 @@
     "sizes": "Tamaños",
     "browseTitle": "Ver todos los iconos",
     "browseMeta": "{outlined} delineados · {filled} rellenos · grosores 100–700. Filtrar, ver, copiar.",
-    "browseOpen": "Abrir"
+    "browseOpen": "Abrir",
+    "catalogLine": "{outlined} delineados y {filled} rellenos"
   }
 }

@@ -499,6 +499,7 @@
     "sizes": "Tailles",
     "browseTitle": "Parcourir toutes les icônes",
     "browseMeta": "{outlined} contour · {filled} plein · épaisseurs 100–700. Filtrer, aperçu, copier.",
-    "browseOpen": "Ouvrir"
+    "browseOpen": "Ouvrir",
+    "catalogLine": "{outlined} en contour et {filled} en plein"
   }
 }

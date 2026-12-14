@@ -499,6 +499,7 @@
     "sizes": "Размеры",
     "browseTitle": "Все иконки",
     "browseMeta": "{outlined} контурных · {filled} залитых · толщина 100–700. Фильтр, просмотр, копия.",
-    "browseOpen": "Открыть"
+    "browseOpen": "Открыть",
+    "catalogLine": "{outlined} контурных и {filled} залитых"
   }
 }

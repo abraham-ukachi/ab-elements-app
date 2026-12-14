@@ -499,6 +499,7 @@
     "sizes": "Sizes",
     "browseTitle": "Browse all icons",
     "browseMeta": "{outlined} outlined · {filled} filled · weights 100–700. Filter, preview, copy.",
-    "browseOpen": "Open"
+    "browseOpen": "Open",
+    "catalogLine": "{outlined} outlined and {filled} filled"
   }
 }

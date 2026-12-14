@@ -41,6 +41,34 @@
 //    index and the unit tests all share this file. Counts are the installed 0.3.1 set.
 
 
+/**
+ * `iconCatalogCounts` - outlined and filled totals from a catalog 🔢
+ *
+ * The numbers come from the installed icon modules, not from a sentence in the docs.
+ *
+ * @param { readonly { filled: boolean }[] } icons
+ * @returns { { outlined: number; filled: number } }
+ */
+export function iconCatalogCounts(icons: readonly { filled: boolean }[]): { outlined: number; filled: number } {
+  // 🖊️ every module is an outlined name
+  // ⬛ the filled drawing is the subset
+  return { outlined: icons.length, filled: icons.filter((icon) => icon.filled).length };
+}
+
+
+/**
+ * `iconCatalogSentence` - the translated "{outlined} … {filled} …" line 🔢
+ *
+ * @param { string } template
+ * @param { { outlined: number; filled: number } } counts
+ * @returns { string }
+ */
+export function iconCatalogSentence(template: string, counts: { outlined: number; filled: number }): string {
+  // 🔁 the locale owns the words; the catalog owns the numbers
+  return template.replaceAll('{outlined}', String(counts.outlined)).replaceAll('{filled}', String(counts.filled));
+}
+
+
 // 🖊️ outlined modules in ab-nextjs-icons 0.3.1
 export const ICON_OUTLINED_COUNT = 275;
 

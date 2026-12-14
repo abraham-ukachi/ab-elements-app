@@ -51,6 +51,8 @@ import {
   ICON_OUTLINED_COUNT,
   filterIcons,
   iconBrowserSearch,
+  iconCatalogCounts,
+  iconCatalogSentence,
   iconJsx,
   iconKeywords,
   moveIconGrid,
@@ -169,6 +171,28 @@ describe('icons search index 🔎', () => {
     const json = JSON.stringify(buildIconsIndex(readIconCatalog()));
     // 🚨 a 1-byte cap cannot hold it
     expect(() => assertIconsIndex(json, 1)).toThrow(/over the 1 byte/);
+  });
+
+  it('derives the package counts and fills the translated sentence', () => {
+    // 📖 the installed modules
+    const catalog = readIconCatalog();
+    // 🔢
+    const counts = iconCatalogCounts(catalog);
+    // ✅ the constants and the files agree
+    expect(counts).toEqual({ outlined: ICON_OUTLINED_COUNT, filled: ICON_FILLED_COUNT });
+    expect(counts.outlined).toBe(catalog.length);
+    expect(counts.filled).toBe(catalog.filter((icon) => icon.filled).length);
+    // 🌍 each locale's sentence carries those numbers and not the old 273
+    for (const locale of ['en', 'fr', 'es', 'ru']) {
+      const messages = JSON.parse(readFileSync(join(process.cwd(), 'messages', `${locale}.json`), 'utf8')) as { Icons: { catalogLine: string } };
+      const sentence = iconCatalogSentence(messages.Icons.catalogLine, counts);
+      expect(sentence).toContain(String(counts.outlined));
+      expect(sentence).toContain(String(counts.filled));
+      expect(sentence).not.toContain('273');
+    }
+    // 📄 the article no longer hard-codes a count
+    const article = readFileSync(join(process.cwd(), 'content/docs/en/packages/icons/index.mdx'), 'utf8');
+    expect(article).not.toContain('273');
   });
 
   it('every glyph the mocks use is in the installed set', () => {

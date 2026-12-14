@@ -81,6 +81,7 @@ import { DocsMainBar } from '@/components/app/docs-shell';
 // 🔣 the Icons package page links into the browser
 import BrowseIconsCard from '@/components/app/browse-icons/card';
 import { readIconCatalog } from '@/lib/icons-catalog';
+import { iconCatalogCounts } from '@/lib/icon-browser';
 
 
 // 🧾 the page props (Next.js 16 hands the params as a Promise; `slug` is undefined on `/docs`)
@@ -159,7 +160,7 @@ export default async function DocsPage({ params }: DocsPageProps): Promise<React
   // 🔣 only the Icons package page grows a browse card, under the intro
   const iconsPage = page.slugs.join('/') === 'packages/icons';
   const ti = iconsPage ? await getAbTranslations({ locale, namespace: 'Icons' }) : null;
-  const iconCounts = iconsPage ? readIconCatalog() : null;
+  const iconCounts = iconsPage ? iconCatalogCounts(readIconCatalog()) : null;
   // 🏳️ the English fallback of an untranslated page: fumadocs keeps `page.locale` = the requested locale, so the
   //    content locale is the file's own folder (`en/quick-start.mdx`, `parser: 'dir'`)
   const { contentLocale, file } = docsContentFile(page.path, locale);
@@ -200,8 +201,12 @@ export default async function DocsPage({ params }: DocsPageProps): Promise<React
             <header className="flex flex-col gap-2">
               {/* 🔠 the one h1 of the page = its frontmatter title */}
               <h1 className={`${TITLE} m-0 text-[29px] leading-[1.13] min-[768px]:text-[34px] min-[1180px]:text-[38px]`}>{page.data.title}</h1>
-              {/* 📝 the lede = its frontmatter description */}
-              {page.data.description ? <p className="m-0 text-[15.5px] leading-[1.55] text-(--ab-color-muted)">{page.data.description}</p> : null}
+              {/* 🔢 the Icons package states the live catalog totals; every other page keeps its frontmatter lede */}
+              {iconsPage && ti && iconCounts ? (
+                <p className="m-0 text-[15.5px] leading-[1.55] text-(--ab-color-muted)" data-ab-part="icon-catalog-counts">
+                  {ti('catalogLine', iconCounts)}
+                </p>
+              ) : page.data.description ? <p className="m-0 text-[15.5px] leading-[1.55] text-(--ab-color-muted)">{page.data.description}</p> : null}
               {/* 🏷️ the chips (a labelled list of packaged AbChips; a package name stays as is, the rest is translated) */}
               <ul data-docs-chips="" aria-label={t('chips.label')} className="m-0 mt-1 flex list-none flex-wrap gap-2 p-0">
                 {chips.map((chip) => (
@@ -216,7 +221,7 @@ export default async function DocsPage({ params }: DocsPageProps): Promise<React
               <BrowseIconsCard
                 labels={{
                   title: ti('browseTitle'),
-                  meta: ti('browseMeta', { outlined: iconCounts.length, filled: iconCounts.filter((icon) => icon.filled).length }),
+                  meta: ti('browseMeta', iconCounts),
                   open: ti('browseOpen'),
                 }}
               />
