@@ -553,7 +553,10 @@ test.describe('icons nav 🧭', () => {
     await openPage(page, '/icons?icon=bolt');
     // 🔣 All icons, not a guide
     const sidebar = page.locator('[data-ab-part="sidebar"]');
-    await expect(sidebar.getByRole('link', { name: 'All icons' })).toHaveAttribute('href', '/icons');
+    const allIcons = sidebar.getByRole('link', { name: 'All icons' });
+    await expect(allIcons).toHaveAttribute('href', '/icons');
+    // 🆕 the New badge is gone
+    await expect(allIcons.locator('[data-ab-part="badge"]')).toHaveCount(0);
     await expect(sidebar.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/docs/packages/icons');
     await expect(sidebar.getByRole('link', { name: 'Icons & fonts' })).toHaveAttribute('href', '/docs/guides/icons-fonts');
     // 🔝 the top bar link is current
@@ -590,7 +593,10 @@ test.describe('icons nav 🧭', () => {
     await swipe(page, 4, 260, 420);
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('link', { name: 'All icons' })).toHaveAttribute('href', '/icons');
+    const allIcons = dialog.getByRole('link', { name: 'All icons' });
+    await expect(allIcons).toHaveAttribute('href', '/icons');
+    // 🆕 the drawer used to carry the same New meta
+    await expect(allIcons).toHaveText('All icons');
     await expect(dialog.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/docs/packages/icons');
   });
 });

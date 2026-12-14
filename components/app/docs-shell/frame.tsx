@@ -115,7 +115,7 @@ export default async function DocsShellFrame({ locale, children }: DocsShellFram
       items: section.id === 'packages'
         // 🏷️ fidelity spec: display names (Fonts, Icons…) + the real version; the mono `ab-nextjs-*` name stays on the cards
         ? packages.map((pkg) => (pkg.id === 'icons'
-          // 🔣 Overview is the package page. All icons is the browser, with a New badge for this release.
+          // 🔣 Overview is the package page. All icons is the browser. No New badge.
           ? {
             href: ICONS_PACKAGE_HREF,
             icon: PACKAGE_ICONS[pkg.id],
@@ -124,7 +124,7 @@ export default async function DocsShellFrame({ locale, children }: DocsShellFram
             exact: true,
             items: [
               { id: 'icons-overview', href: ICONS_PACKAGE_HREF, icon: 'description', label: tk('sidebar.items.overview'), exact: true },
-              { id: 'icons-all', href: ICONS_BROWSER_HREF, icon: 'interests', label: tk('sidebar.items.allIcons'), badge: tk('sidebar.new'), exact: true },
+              { id: 'icons-all', href: ICONS_BROWSER_HREF, icon: 'interests', label: tk('sidebar.items.allIcons'), exact: true },
             ],
           }
           : { href: `/docs/packages/${pkg.id}`, icon: PACKAGE_ICONS[pkg.id], label: pkg.title, badge: pkg.versionLabel })) // 📚 0.2.24: each package's docs page
