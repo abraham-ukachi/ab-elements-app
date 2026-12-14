@@ -652,6 +652,38 @@ test.describe('icons nav 🧭', () => {
     await page.keyboard.press('Enter');
     await expect(toggle()).toHaveAttribute('aria-expanded', 'true');
   });
+
+  // 🏷️ the parent row keeps the word Icons, in the sidebar and in the drawer
+  test('the Icons group button shows its name', async ({ page }) => {
+    // 💻
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openPage(page, '/icons');
+    const wide = page.locator('[data-ab-part="sidebar"]').getByRole('button', { name: /Icons/ });
+    await expect(wide).toHaveAccessibleName(/Icons/);
+    const wideText = await wide.evaluate((el) => {
+      const span = [...el.querySelectorAll('span')].find((node) => node.textContent?.trim() === 'Icons');
+      return { text: span?.textContent?.trim() ?? '', width: span?.getBoundingClientRect().width ?? 0 };
+    });
+    expect(wideText.text).toBe('Icons');
+    expect(wideText.width).toBeGreaterThan(20);
+    // 📱
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, '/icons');
+    await swipe(page, 4, 260, 420);
+    const nav = page.getByRole('dialog', { name: 'Site navigation' });
+    await expect.poll(async () => {
+      const box = await nav.boundingBox();
+      return box != null && box.x >= -2 && box.x < 12 && box.width > 250;
+    }).toBe(true);
+    const narrow = nav.getByRole('button', { name: /Icons/ });
+    await expect(narrow).toHaveAccessibleName(/Icons/);
+    const narrowText = await narrow.evaluate((el) => {
+      const span = [...el.querySelectorAll('span')].find((node) => node.textContent?.trim() === 'Icons');
+      return { text: span?.textContent?.trim() ?? '', width: span?.getBoundingClientRect().width ?? 0 };
+    });
+    expect(narrowText.text).toBe('Icons');
+    expect(narrowText.width).toBeGreaterThan(20);
+  });
 });
 
 
@@ -669,6 +701,11 @@ test.describe('icons screenshots 📸', () => {
     await openPage(page, '/icons');
     await page.getByRole('radio', { name: 'Dark' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    // 🌗 the body background fades for 200ms. The panes snap, so a shot in that window is a light shell with dark text.
+    await expect.poll(async () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(25, 18, 12)');
+    await page.evaluate(() => document.fonts.ready);
+    const iconsLabel = page.locator('[data-ab-part="sidebar"]').getByRole('button', { name: /Icons/ });
+    await expect(iconsLabel).toContainText('Icons');
     await expect(page.locator('[data-ab-part="sidebar"] [data-ab-part="group"]').getByRole('link', { name: 'All icons' })).toHaveAttribute('aria-current', 'page');
     await page.screenshot({ path: join(ARTIFACTS, '20-sidebar-icons-expanded-1920-dark.png') });
     // 📱 dark grid, nothing selected
