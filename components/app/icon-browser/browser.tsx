@@ -571,7 +571,7 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
             <div className={styles.filter} data-ab-part="icon-filter">
               {/* 🔎 decorative. AbInput's own icon is a nameless disabled button, so this one is hidden from AT. */}
               <span className={styles.searchGlyph} data-ab-part="icon-search" aria-hidden="true">
-                <AbIcon name="search" svg={search} size={20} />
+                <AbIcon name="search" svg={search} size={18} />
               </span>
               <AbInput
                 ref={(node) => {

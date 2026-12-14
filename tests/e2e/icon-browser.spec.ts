@@ -409,6 +409,72 @@ test.describe('icons design 🎨', () => {
     }
   });
 
+  // 🔎 the placeholder is 14px Inter in the solid faint ink. The typed query stays the input's own size.
+  test('the filter placeholder is the faint 14px ink', async ({ page }) => {
+    // 💡 sRGB contrast
+    const parse = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+    const lin = (channel: number) => { const c = channel / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const lum = (rgb: number[]) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+    const ratioOf = (fg: number[], bg: number[]) => {
+      const hi = Math.max(lum(fg), lum(bg));
+      const lo = Math.min(lum(fg), lum(bg));
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    // 🎨
+    const expectInk = async (theme: 'light' | 'dark') => {
+      const current = await page.locator('html').getAttribute('data-theme');
+      if (current !== theme) {
+        const narrow = (page.viewportSize()?.width ?? 0) < 768;
+        const name = theme === 'dark' ? (narrow ? 'Switch to dark theme' : 'Dark') : (narrow ? 'Switch to light theme' : 'Light');
+        await page.getByRole(narrow ? 'button' : 'radio', { name }).click();
+      }
+      await expect(page.locator(`html[data-theme="${theme}"]`)).toHaveCount(1);
+      await page.waitForTimeout(400);
+      const sample = await page.locator('#icon-filter').evaluate((input) => {
+        const field = getComputedStyle(input);
+        const placeholder = getComputedStyle(input, '::placeholder');
+        let node: Element | null = input;
+        let background = 'rgba(0, 0, 0, 0)';
+        while (node) {
+          const painted = getComputedStyle(node).backgroundColor;
+          if (painted && painted !== 'rgba(0, 0, 0, 0)' && painted !== 'transparent') { background = painted; break; }
+          node = node.parentElement;
+        }
+        const icon = input.closest('[data-ab-part="icon-filter"]')?.querySelector('[data-ab-part="icon-search"] svg');
+        const glyph = icon ? getComputedStyle(icon) : null;
+        return {
+          placeholder: { color: placeholder.color, size: placeholder.fontSize, weight: placeholder.fontWeight, spacing: placeholder.letterSpacing, family: placeholder.fontFamily },
+          typed: { color: field.color, size: field.fontSize, weight: field.fontWeight },
+          background,
+          icon: glyph ? { color: glyph.color, width: glyph.width } : null,
+        };
+      });
+      // 🎨 the solid ink, 14px, weight 400, Inter, normal tracking
+      expect(sample.placeholder.color).toBe(theme === 'light' ? 'rgb(128, 112, 98)' : 'rgb(148, 133, 121)');
+      expect(sample.placeholder.size).toBe('14px');
+      expect(sample.placeholder.weight).toBe('400');
+      expect(sample.placeholder.spacing).toBe('normal');
+      expect(sample.placeholder.family.toLowerCase()).toContain('inter');
+      // 🔤 the typed query is the text colour at 500, and it keeps the input's own size
+      expect(sample.typed.weight).toBe('500');
+      expect(sample.typed.size).not.toBe('14px');
+      expect(sample.typed.color).toBe(theme === 'light' ? 'rgb(33, 26, 22)' : 'rgb(244, 236, 229)');
+      // 🔎 the search glyph matches the placeholder ink at 18px
+      expect(sample.icon?.color).toBe(sample.placeholder.color);
+      expect(sample.icon?.width).toBe('18px');
+      // ✅ AA against the painted surface
+      const ratio = ratioOf(parse(sample.placeholder.color), parse(sample.background));
+      expect(ratio, JSON.stringify({ theme, background: sample.background, ratio })).toBeGreaterThanOrEqual(4.5);
+    };
+    // 📱 and 💻 the size does not change with the width
+    for (const width of [390, 1920]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
+      await openPage(page, '/icons');
+      await expectInk('light');
+      await expectInk('dark');
+    }
+  });
+
   // 💻 the JSX line wraps, in the aside and in the drawer
   test('the JSX snippet wraps', async ({ page }) => {
     // 📐

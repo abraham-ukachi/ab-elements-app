@@ -72,7 +72,13 @@
   min-width: 0;
 }
 
-.filter { position: relative; }
+/* 🔎 placeholder paint, one place. Solid faint ink: #807062 light (4.53:1 on #FFF8F5), #948579 dark (5.05:1 on #1D150F).
+   Not --ab-color-faint: that token is #9A8A7D in the dark theme. */
+.filter {
+  position: relative;
+  --icon-placeholder-color: light-dark(#807062, #948579);
+  --icon-placeholder-size: 14px;
+}
 
 /* 🏷️ AbInput always emits a <label>, and the package has no way to omit it.
    display:none takes it out of the layout and out of sight. The input's aria-label keeps the name. */
@@ -91,22 +97,26 @@
   top: 0;
   bottom: 0.75rem;
   height: auto;
-  color: var(--ab-color-muted, #6d6258);
+  color: var(--icon-placeholder-color);
   pointer-events: none;
 }
 
 .field { padding-left: 28px; }
 
-/* 🔎 the typed query is the text colour at 500. The placeholder is the muted token.
-   AbInput leaves both as `inherit`, and the theme never paints a placeholder. */
+/* 🔎 the typed query keeps the text colour, weight 500, and the input's own size.
+   Only the placeholder steps down: Inter 14px, weight 400, normal tracking, solid, no opacity. */
 .filter input {
   color: var(--ab-color-text);
   font-weight: 500;
 }
 
 .filter input::placeholder {
-  color: var(--ab-color-muted);
+  color: var(--icon-placeholder-color);
   opacity: 1;
+  font-family: var(--ab-font-body, Inter, sans-serif);
+  font-size: var(--icon-placeholder-size);
+  font-weight: 400;
+  letter-spacing: normal;
 }
 
 .slash, .clear { right: 4px; top: 0; bottom: 0.75rem; height: auto; }
