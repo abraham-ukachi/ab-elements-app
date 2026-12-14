@@ -684,6 +684,75 @@ test.describe('icons nav 🧭', () => {
     expect(narrowText.text).toBe('Icons');
     expect(narrowText.width).toBeGreaterThan(20);
   });
+
+  // 🫥 the empty aside is a caption, a 40px glyph, and a 14px muted line
+  test('the empty aside hint is a muted 14px line', async ({ page }) => {
+    const parse = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+    const lin = (channel: number) => { const c = channel / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const lum = (rgb: number[]) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    for (const theme of ['light', 'dark'] as const) {
+      await openPage(page, '/icons');
+      const current = await page.locator('html').getAttribute('data-theme');
+      if (current !== theme) await page.getByRole('radio', { name: theme === 'dark' ? 'Dark' : 'Light' }).click();
+      await expect(page.locator(`html[data-theme="${theme}"]`)).toHaveCount(1);
+      await expect.poll(async () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === 'dark' ? 'rgb(25, 18, 12)' : 'rgb(255, 248, 245)');
+      const empty = page.locator('[data-ab-part="aside"] [data-ab-part="icon-aside-empty"]');
+      await expect(empty.locator('p').first()).toHaveText('Selected icon');
+      const hint = empty.locator('[data-ab-part="icon-aside-hint"]');
+      const sample = await hint.evaluate((el) => {
+        const style = getComputedStyle(el);
+        let node: Element | null = el;
+        let background = 'rgba(0, 0, 0, 0)';
+        while (node) {
+          const painted = getComputedStyle(node).backgroundColor;
+          if (painted && painted !== 'rgba(0, 0, 0, 0)' && painted !== 'transparent') { background = painted; break; }
+          node = node.parentElement;
+        }
+        const glyph = el.parentElement?.querySelector('svg');
+        const box = glyph?.getBoundingClientRect();
+        return { color: style.color, size: style.fontSize, weight: style.fontWeight, background, glyph: box ? Math.round(box.width) : 0 };
+      });
+      expect(sample.size).toBe('14px');
+      expect(sample.weight).toBe('400');
+      expect(sample.color).toBe(theme === 'light' ? 'rgb(107, 91, 80)' : 'rgb(181, 165, 151)');
+      expect(sample.glyph).toBe(40);
+      const fg = parse(sample.color);
+      const bg = parse(sample.background);
+      const hi = Math.max(lum(fg), lum(bg));
+      const lo = Math.min(lum(fg), lum(bg));
+      expect((hi + 0.05) / (lo + 0.05), JSON.stringify(sample)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  // 🦶 the last row stays above the sticky footer, scrolled to the end
+  test('the last nav item clears the footer', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openPage(page, '/docs/packages/icons');
+    await page.locator('#ab-sidebar-list').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    const side = await page.evaluate(() => {
+      const last = [...document.querySelectorAll('#ab-sidebar-list a')].at(-1)!;
+      const foot = document.querySelector('[data-ab-part="sidebar-footer"]')!;
+      return { lastBottom: last.getBoundingClientRect().bottom, footTop: foot.getBoundingClientRect().top };
+    });
+    expect(side.lastBottom).toBeLessThanOrEqual(side.footTop + 1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, '/icons');
+    await swipe(page, 4, 260, 420);
+    const nav = page.getByRole('dialog', { name: 'Site navigation' });
+    await expect.poll(async () => {
+      const box = await nav.boundingBox();
+      return box != null && box.x >= -2 && box.x < 12 && box.width > 250;
+    }).toBe(true);
+    await nav.locator('[data-ab-part="nav-drawer-nav"]').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    const drawer = await nav.evaluate((dialog) => {
+      const scroller = dialog.querySelector('[data-ab-part="nav-drawer-nav"]')!;
+      const last = [...scroller.querySelectorAll('a, button')].at(-1)!;
+      const foot = dialog.querySelector('[data-ab-part="nav-drawer-footer"]')!;
+      return { lastBottom: last.getBoundingClientRect().bottom, footTop: foot.getBoundingClientRect().top };
+    });
+    expect(drawer.lastBottom).toBeLessThanOrEqual(drawer.footTop + 1);
+  });
 });
 
 
@@ -730,17 +799,23 @@ test.describe('icons screenshots 📸', () => {
     await openPage(page, '/docs/packages/icons');
     await expect(page.locator('[data-ab-part="browse-icons"]')).toBeVisible();
     await page.screenshot({ path: join(ARTIFACTS, '19-nav-package-page-1180-light.png') });
+    // 🦶 sidebar scrolled to the last row, clear of the profile footer
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openPage(page, '/docs/packages/icons');
+    await page.locator('#ab-sidebar-list').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await page.screenshot({ path: join(ARTIFACTS, '22-sidebar-scrolled-bottom-1280x720-light.png') });
     // ⬅️ the mobile left drawer, nested Icons group, light
     await page.setViewportSize({ width: 390, height: 844 });
     await openPage(page, '/icons');
     await swipe(page, 4, 260, 420);
     const nav = page.getByRole('dialog', { name: 'Site navigation' });
-    await expect(nav.locator('[data-ab-part="group-children"]').getByRole('link', { name: 'All icons' })).toBeVisible();
-    // 📐 flush with the left edge, not a sheet still sliding in
     await expect.poll(async () => {
       const box = await nav.boundingBox();
       return box != null && box.x >= -2 && box.x < 12 && box.width > 250;
     }).toBe(true);
+    await expect(nav.locator('[data-ab-part="group-children"]').getByRole('link', { name: 'All icons' })).toBeVisible();
     await page.screenshot({ path: join(ARTIFACTS, '21-left-drawer-icons-390-light.png') });
+    await nav.locator('[data-ab-part="nav-drawer-nav"]').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await page.screenshot({ path: join(ARTIFACTS, '23-left-drawer-scrolled-bottom-390-light.png') });
   });
 });
