@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.38](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.37...v0.2.38) (2026-12-14)
+
+* :sparkles: Add `/icons` (en, fr, es, ru): browse 275 outlined and 248 filled glyphs, filter by name or keyword, switch outlined/filled, and set the weight from 100 to 700
+* :sparkles: Open an inspector in the aside from 1180px and in a right drawer below that. One heading, the icon name, under a Selected icon caption, with copy buttons for the JSX, the import and the raw SVG
+* :sparkles: Add a shared `/api/search/icons` index (2902 bytes gzip, cap 46080) that the drawer loads once and shows as an Icons group linking to `/icons?icon=`
+* :recycle: Load that Icons group in its own chunk on the first search, so Home and docs do not pay for it up front
+* :lipstick: Place the browser at Packages › Icons › All icons, with Overview for the package page, a top-bar Icons link from 1180px, breadcrumbs, and a Browse all icons card on the package page. The Icons & fonts guide stays a guide
+* :lipstick: Disable weight while Filled is on, leave `weight` out of filled JSX, and confirm a copy on one sage button at a time
+* :memo: Read the outlined and filled totals from the installed icon modules. The package sentence, the browse card, the title chip and the variant toggle share those numbers, and each locale translates the sentence
+* :lipstick: Give Copy JSX, Copy import and Copy SVG one rounded medium scale (weight 650, 18px icons). Height 44px and inline padding 14px come from the button tokens, at every width. The 14.5px type, the 10px gap and the dark primary fill stay in the packages
+* :bug: Hide the filter caption. The field keeps aria-label "Filter icons" and the placeholder "Filter by name, e.g. arrow"
+* :lipstick: Wrap the JSX snippet on the code surface, so `<AbIcon name="bolt" weight={200} />` stays readable in the aside and the drawer
+* :lipstick: Use the same rounded medium button for Open on the icons card
+* :lipstick: Paint the icon filter placeholder in Inter 14px, weight 400, with solid faint ink (`#807062` light, `#948579` dark). The search glyph uses that ink at 18px. The typed query stays the text colour at weight 500
+* :fire: Remove the New badge from All icons in the sidebar and the mobile drawer
+* :sparkles: Nest Icons as a collapsible group, with Overview and All icons. It opens on those routes, and the mobile drawer uses the same tree
+* :lipstick: Hide the filter caption with `hideLabel`, so the label stays the accessible name
+* :bug: Keep the icon details drawer closed until the breakpoint is known, so it does not open beside the aside from 1180px up
+* :lipstick: The empty aside keeps the Selected icon caption, a 40px interests glyph, and the hint in the muted token at 14px and weight 400
+* :lipstick: Stack the Browse all icons card: glyphs on their own row, Open beside the text until the card is under 480px
+* :lipstick: Clip that glyph row to one 24px line, so a glyph that does not fit is hidden whole
+* :arrow_up: Use ab-nextjs-components 0.8.4 (published 2026-12-14 13:33:53.209 Paris, tag v0.8.4). An exact release-age pin expires 2026-12-15 13:33:53 Paris. Its labels sit in flow, so the slider and the filter no longer need an app override
+* :fire: Remove the `ab-nextjs-theme@0.3.11` release-age exemption. That window cleared on 2026-12-06 04:57:45.825 Paris, and the exclude list is empty
+* :bug: Build the icons search index before the search gate in CI. The gate reads `data/search/icons.json`, and that file is written by the icons builder
+* :white_check_mark: Keep `/icons` first-load JS within 8 KB gzip of `/docs/*`
+* :white_check_mark: Cover the grid keyboard math, the index gate, the nav, the layout rule, the breakpoint, clipboard copy and axe
+
 ### [0.2.37](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.36...v0.2.37) (2026-12-05)
 
 * :arrow_up: Use ab-nextjs-components 0.8.2 (published 2026-12-03 06:22:25.459 Paris) and ab-nextjs-icons 0.3.1 (published 2026-12-03 01:07:44.587 Paris)
