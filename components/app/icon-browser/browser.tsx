@@ -565,23 +565,18 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
           <p className={styles.leadMobile}>{labels.leadMobile}</p>
           {/* 🔎 🎚️ 📏 a column at 390: filter, then variant, then weight. flex-grow stays off. */}
           <div className={styles.toolbar} data-ab-part="icon-toolbar">
-            {/* 🔎 AbInput always renders its caption, and the theme fades that caption in dark.
-                The mock has no caption, and the package has no prop to skip it, so the label is
-                taken out of view. The accessible name is the sentence-case aria-label. */}
+            {/* 🔎 hideLabel keeps the caption in the accessibility tree and out of the layout (0.8.4). */}
             <div className={styles.filter} data-ab-part="icon-filter">
               {/* 🔎 decorative. AbInput's own icon is a nameless disabled button, so this one is hidden from AT. */}
               <span className={styles.searchGlyph} data-ab-part="icon-search" aria-hidden="true">
                 <AbIcon name="search" svg={search} size={18} />
               </span>
               <AbInput
-                ref={(node) => {
-                  // ♿ AbInput does not accept aria-label. The hidden caption must not be the only name.
-                  node?.setAttribute('aria-label', labels.filter);
-                }}
                 id="icon-filter"
                 name="icon-filter"
                 className={styles.field}
                 label={labels.filter}
+                hideLabel
                 placeholder={labels.filterPlaceholder}
                 value={query}
                 onChange={(value) => setQuery(value ?? '')}

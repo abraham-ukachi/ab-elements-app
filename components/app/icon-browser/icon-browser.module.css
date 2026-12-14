@@ -80,10 +80,6 @@
   --icon-placeholder-size: 14px;
 }
 
-/* 🏷️ AbInput always emits a <label>, and the package has no way to omit it.
-   display:none takes it out of the layout and out of sight. The input's aria-label keeps the name. */
-.filter label { display: none; }
-
 .searchGlyph, .slash, .clear {
   position: absolute;
   z-index: 1;
