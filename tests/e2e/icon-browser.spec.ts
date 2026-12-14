@@ -409,6 +409,27 @@ test.describe('icons design 🎨', () => {
     }
   });
 
+  // 💻 the JSX line wraps, in the aside and in the drawer
+  test('the JSX snippet wraps', async ({ page }) => {
+    // 📐
+    const fits = async (selector: string) => {
+      const box = await page.locator(selector).evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+      expect(box.scroll).toBeLessThanOrEqual(box.client);
+    };
+    // 💻 the aside
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openPage(page, '/icons?icon=bolt');
+    const aside = page.locator('[data-ab-part="icon-inspector"] [data-ab-part="icon-snippet"]');
+    await expect(aside).toContainText('<AbIcon name="bolt" weight={200} />');
+    await fits('[data-ab-part="icon-inspector"] [data-ab-part="icon-snippet"]');
+    // 📱 the drawer
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, '/icons?icon=bolt');
+    const drawer = page.getByRole('dialog', { name: 'bolt' }).locator('[data-ab-part="icon-snippet"]');
+    await expect(drawer).toContainText('<AbIcon name="bolt" weight={200} />');
+    await fits('[role="dialog"] [data-ab-part="icon-snippet"]');
+  });
+
   // 🔤 the three copy buttons share one size and one weight at each width
   test('copy buttons share one type scale', async ({ page }) => {
     // 🏷️

@@ -363,17 +363,22 @@
 .meta dt { color: var(--ab-color-muted, #6d6258); }
 .meta dd { margin: 0; text-align: right; font-weight: 600; }
 
+/* 💻 the mock's .snip. Background and text are the code tokens (#231A14 / #EDE0D4 light, #110B07 dark).
+   .t .a .s are the snippet colours. They have no theme token. The line wraps; it does not scroll. */
 .snippet {
   margin: 0;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 10px;
-  background: light-dark(#2a211b, #140e0a);
-  color: #f4ece5;
-  font-family: var(--ab-font-code, "Roboto Mono", monospace);
-  font-size: 13px;
-  line-height: 1.45;
-  overflow-x: auto;
+  background: var(--ab-color-code, #231a14);
+  color: var(--ab-color-code-text, #ede0d4);
+  font: 500 12.5px/1.55 var(--ab-font-code, "Roboto Mono", monospace);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
+
+.t { color: #e7c8a5; }
+.a { color: #c9b6a4; }
+.s { color: #d9c08f; }
 
 /* 📋 the button already reads these tokens. 44px at every width (no touch override) and 14px of inline padding.
    Font size, weight, gap and the dark primary fill stay on the package and the theme. */

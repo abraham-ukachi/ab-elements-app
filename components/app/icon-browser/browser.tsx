@@ -227,6 +227,36 @@ function fill(template: string, values: Record<string, string>): string {
  * @param { object } props
  * @returns { ReactElement }
  */
+/**
+ * `iconSnippet` - the JSX line, split into the mock's tag / attr / string colours 💻
+ *
+ * The text is the same string `iconJsx` copies. It wraps instead of scrolling.
+ *
+ * @param { string } name
+ * @param { IconVariant } variant
+ * @param { IconWeight } weight
+ * @returns { ReactElement }
+ */
+function iconSnippet(name: string, variant: IconVariant, weight: IconWeight): ReactElement {
+  // ⬛ filled drops the weight
+  const extra = variant === 'filled'
+    ? <><span className={styles.a}>variant</span><span className={styles.s}>=&quot;filled&quot;</span></>
+    : <><span className={styles.a}>weight</span>{`={${weight}}`}</>;
+  // 💻 `<AbIcon name="…" weight={…} />`
+  return (
+    <>
+      <span className={styles.t}>&lt;AbIcon</span>
+      {' '}
+      <span className={styles.a}>name</span>
+      <span className={styles.s}>=&quot;{name}&quot;</span>
+      {' '}
+      {extra}
+      {' />'}
+    </>
+  );
+}
+
+
 function InspectorHeading({ id, name, caption }: { id: string; name: string; caption: string }): ReactElement {
   // ℹ️ the caption is not a heading
   return (
@@ -305,8 +335,10 @@ function InspectorBody({
         <dt>{labels.metaFilled}</dt>
         <dd>{filledLine}</dd>
       </dl>
-      {/* 💻 a focusable region, so a sideways scroll is reachable from the keyboard */}
-      <pre className={styles.snippet} tabIndex={0} aria-label={labels.copyJsx}><code>{iconJsx(icon.name, variant, weight)}</code></pre>
+      {/* 💻 wraps, so the whole line is readable. The colours are the snippet tokens. */}
+      <pre className={styles.snippet} tabIndex={0} aria-label={labels.copyJsx} data-ab-part="icon-snippet">
+        <code>{iconSnippet(icon.name, variant, weight)}</code>
+      </pre>
       {/* 📋 */}
       <div className={styles.copies}>
         {/* 📋 one package scale for all three (`shape="rounded"` `size="md"`: weight 650).
