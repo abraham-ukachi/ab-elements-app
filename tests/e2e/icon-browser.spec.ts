@@ -286,8 +286,10 @@ test.describe('icons design 🎨', () => {
     expect(labelBox!.y).toBeGreaterThanOrEqual((group?.y ?? 0) - 2);
     expect(labelBox!.y).toBeLessThan((group?.y ?? 0) + (group?.height ?? 0));
     expect(sliderBox!.y).toBeLessThan((group?.y ?? 0) + (group?.height ?? 0));
-    // 🔎 the caption is not on screen. The name lives on the input.
-    await expect(page.locator('label[for="icon-filter"]')).toBeHidden();
+    // 🔎 the caption is clipped, not display:none. The name still comes from the label.
+    const filterLabel = page.locator('label[for="icon-filter"]');
+    await expect(page.getByRole('textbox', { name: 'Filter icons' })).toBeVisible();
+    expect(await filterLabel.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
     const field = await page.locator('#icon-filter').boundingBox();
     // 🔎 the search glyph lines up with the text box
     const glyphBox = await page.locator('[data-ab-part="icon-search"]').boundingBox();
@@ -399,13 +401,17 @@ test.describe('icons design 🎨', () => {
       if (theme === 'dark' && current !== 'dark') await page.getByRole('button', { name: 'Switch to dark theme' }).click();
       if (theme === 'light' && current === 'dark') await page.getByRole('button', { name: 'Switch to light theme' }).click();
       await expect(page.locator(`html[data-theme="${theme}"]`)).toHaveCount(1);
-      // ♿
+      // ♿ the name is the visually hidden label, not an aria-label and not display:none
       const field = page.getByRole('textbox', { name: 'Filter icons' });
       await expect(field).toBeVisible();
-      await expect(field).toHaveAttribute('aria-label', 'Filter icons');
       await expect(field).toHaveAttribute('placeholder', 'Filter by name, e.g. arrow');
-      // 🏷️ the package label is in the tree and not on screen
-      await expect(page.locator('label[for="icon-filter"]')).toBeHidden();
+      const hidden = await page.locator('label[for="icon-filter"]').evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { display: style.display, position: style.position, clip: style.clipPath };
+      });
+      expect(hidden.display).not.toBe('none');
+      expect(hidden.position).toBe('absolute');
+      expect(hidden.clip).toContain('inset');
     }
   });
 
@@ -553,10 +559,16 @@ test.describe('icons nav 🧭', () => {
     await openPage(page, '/icons?icon=bolt');
     // 🔣 All icons, not a guide
     const sidebar = page.locator('[data-ab-part="sidebar"]');
-    const allIcons = sidebar.getByRole('link', { name: 'All icons' });
+    // 🗂️ All icons is a child of the Icons group, and it is the current page
+    const iconsGroup = sidebar.locator('[data-ab-part="group"]').filter({ has: page.getByRole('button', { name: /Icons/ }) });
+    const toggle = iconsGroup.getByRole('button', { name: /Icons/ });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const allIcons = iconsGroup.getByRole('link', { name: 'All icons' });
     await expect(allIcons).toHaveAttribute('href', '/icons');
-    // 🆕 the New badge is gone
-    await expect(allIcons.locator('[data-ab-part="badge"]')).toHaveCount(0);
+    await expect(allIcons).toHaveAttribute('aria-current', 'page');
+    await expect(iconsGroup.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current', 'page');
+    // 🫥 the parent row has no tint
+    expect(await toggle.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
     await expect(sidebar.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/docs/packages/icons');
     await expect(sidebar.getByRole('link', { name: 'Icons & fonts' })).toHaveAttribute('href', '/docs/guides/icons-fonts');
     // 🔝 the top bar link is current
@@ -570,6 +582,12 @@ test.describe('icons nav 🧭', () => {
     const open = page.locator('[data-ab-part="browse-icons"]');
     await expect(open).toBeVisible();
     await expect(open).toHaveAttribute('href', '/icons');
+    // 🗂️ Overview is current, the parent stays expanded and untinted
+    const packageGroup = page.locator('[data-ab-part="sidebar"] [data-ab-part="group"]').filter({ has: page.getByRole('button', { name: /Icons/ }) });
+    await expect(packageGroup.getByRole('button', { name: /Icons/ })).toHaveAttribute('aria-expanded', 'true');
+    await expect(packageGroup.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
+    await expect(packageGroup.getByRole('link', { name: 'All icons' })).not.toHaveAttribute('aria-current', 'page');
+    expect(await packageGroup.getByRole('button', { name: /Icons/ }).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
     // 🔤 the same rounded medium scale as the copy buttons
     const type = await open.evaluate((el) => {
       const style = getComputedStyle(el);
@@ -593,11 +611,46 @@ test.describe('icons nav 🧭', () => {
     await swipe(page, 4, 260, 420);
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    const allIcons = dialog.getByRole('link', { name: 'All icons' });
+    // 🗂️ the same nested group as the sidebar
+    const drawerGroup = dialog.locator('[data-ab-part="group"]').filter({ has: page.getByRole('button', { name: /Icons/ }) });
+    await expect(drawerGroup.getByRole('button', { name: /Icons/ })).toHaveAttribute('aria-expanded', 'true');
+    const allIcons = drawerGroup.getByRole('link', { name: 'All icons' });
     await expect(allIcons).toHaveAttribute('href', '/icons');
-    // 🆕 the drawer used to carry the same New meta
+    await expect(allIcons).toHaveAttribute('aria-current', 'page');
     await expect(allIcons).toHaveText('All icons');
-    await expect(dialog.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/docs/packages/icons');
+    await expect(drawerGroup.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/docs/packages/icons');
+  });
+
+  // 🗂️ collapsed off the icons routes, and a toggle is remembered for the session
+  test('the Icons group remembers its toggle', async ({ page }) => {
+    // 💻
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // 🚪 a route outside the group
+    await openPage(page, '/docs');
+    const group = () => page.locator('[data-ab-part="sidebar"] [data-ab-part="group"]').filter({ has: page.getByRole('button', { name: /^Icons/ }) });
+    const toggle = () => group().getByRole('button', { name: /^Icons/ });
+    // 📁 closed until someone opens it
+    await expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+    await expect(group().locator('[data-ab-part="group-children"]')).toBeHidden();
+    // 👆 click opens it, and the subtree id matches aria-controls
+    await toggle().click();
+    await expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+    const controls = await toggle().getAttribute('aria-controls');
+    await expect(page.locator(`[id="${controls}"]`)).toBeVisible();
+    // 🔗 the open state survives a navigation that stays outside the group
+    await openPage(page, '/docs/guides/layout-rule');
+    await expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+    // ⌨️ Space closes it
+    await toggle().focus();
+    await page.keyboard.press('Space');
+    await expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+    // 🔗 the closed state survives too
+    await openPage(page, '/docs');
+    await expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+    // ⌨️ Enter opens it again
+    await toggle().focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle()).toHaveAttribute('aria-expanded', 'true');
   });
 });
 
@@ -612,10 +665,19 @@ test.describe('icons screenshots 📸', () => {
     await expect(page.locator('#icon-cell-bolt svg').first()).toBeVisible();
     await expect(page.locator('[data-ab-part="icon-inspector"] svg').first()).toBeVisible();
     await page.screenshot({ path: join(ARTIFACTS, '01-icons-1920-light.png') });
+    // 🌙 the Icons group expanded, All icons current
+    await openPage(page, '/icons');
+    await page.getByRole('radio', { name: 'Dark' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('[data-ab-part="sidebar"] [data-ab-part="group"]').getByRole('link', { name: 'All icons' })).toHaveAttribute('aria-current', 'page');
+    await page.screenshot({ path: join(ARTIFACTS, '20-sidebar-icons-expanded-1920-dark.png') });
     // 📱 dark grid, nothing selected
     await page.setViewportSize({ width: 390, height: 844 });
     await openPage(page, '/icons');
-    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    // 🌙 the 1920 frame already chose dark, and that choice is still in the session
+    if (await page.locator('html').getAttribute('data-theme') !== 'dark') {
+      await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    }
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('[data-ab-part="icon-grid"] svg').first()).toBeVisible();
     await page.screenshot({ path: join(ARTIFACTS, '08-icons-390-dark.png') });
@@ -631,5 +693,17 @@ test.describe('icons screenshots 📸', () => {
     await openPage(page, '/docs/packages/icons');
     await expect(page.locator('[data-ab-part="browse-icons"]')).toBeVisible();
     await page.screenshot({ path: join(ARTIFACTS, '19-nav-package-page-1180-light.png') });
+    // ⬅️ the mobile left drawer, nested Icons group, light
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, '/icons');
+    await swipe(page, 4, 260, 420);
+    const nav = page.getByRole('dialog', { name: 'Site navigation' });
+    await expect(nav.locator('[data-ab-part="group-children"]').getByRole('link', { name: 'All icons' })).toBeVisible();
+    // 📐 flush with the left edge, not a sheet still sliding in
+    await expect.poll(async () => {
+      const box = await nav.boundingBox();
+      return box != null && box.x >= -2 && box.x < 12 && box.width > 250;
+    }).toBe(true);
+    await page.screenshot({ path: join(ARTIFACTS, '21-left-drawer-icons-390-light.png') });
   });
 });
