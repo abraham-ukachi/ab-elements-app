@@ -455,11 +455,13 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
     // 📐
     const media = window.matchMedia('(min-width: 1180px)');
     // 💻
-    const apply = () => setWide(media.matches);
+    const apply = () => {
+      // 💻 the width, and the signal that the drawer may open
+      setWide(media.matches);
+      setBreakpointReady(true);
+    };
     // 💻
     apply();
-    // ✅ the drawer may open now that we know the width
-    setBreakpointReady(true);
     // 👂
     media.addEventListener('change', apply);
     // 🧹
