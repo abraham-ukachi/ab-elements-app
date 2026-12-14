@@ -84,26 +84,29 @@ export type BrowseIconsLabels = { title: string; meta: string; open: string };
 export default function BrowseIconsCard({ labels }: { labels: BrowseIconsLabels }): ReactElement {
   // 🔗 the card surface is a link. Open is the same rounded medium button as Copy JSX, and it is the named control.
   return (
-    <div className={styles.card}>
+    <div className={styles.card} data-ab-part="browse-card">
       <AbLink href="/icons" className={styles.hit} tabIndex={-1} aria-hidden="true" />
-      <span className={styles.samples} aria-hidden="true">
-        {SAMPLES.map(([name, svg]) => <AbIcon key={name} name={name} svg={svg} size={28} />)}
+      <span className={styles.samples} data-ab-part="browse-samples" aria-hidden="true">
+        {SAMPLES.map(([name, svg]) => <AbIcon key={name} name={name} svg={svg} size={24} />)}
       </span>
-      <span className={styles.copy}>
-        <strong>{labels.title}</strong>
-        <span>{labels.meta}</span>
-      </span>
-      <AbButton
-        href="/icons"
-        data-ab-part="browse-icons"
-        type="filled"
-        rounded={false}
-        shape="rounded"
-        size="md"
-        className={styles.open}
-        label={labels.open}
-        endIcon={<AbIcon name="arrow_forward" svg={arrow} size={18} />}
-      />
+      {/* 📝 text on the left, Open on the right, until the card is under 480px */}
+      <div className={styles.row} data-ab-part="browse-row">
+        <span className={styles.copy} data-ab-part="browse-copy">
+          <strong>{labels.title}</strong>
+          <span>{labels.meta}</span>
+        </span>
+        <AbButton
+          href="/icons"
+          data-ab-part="browse-icons"
+          type="filled"
+          rounded={false}
+          shape="rounded"
+          size="md"
+          className={styles.open}
+          label={labels.open}
+          endIcon={<AbIcon name="arrow_forward" svg={arrow} size={18} />}
+        />
+      </div>
     </div>
   );
 }

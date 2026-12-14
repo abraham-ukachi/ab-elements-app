@@ -1,13 +1,15 @@
-/* 🔣 the package-page card. The whole surface is one link. */
+/* 🔣 the Browse all icons card. Glyphs are always their own row. Open sits beside the
+   text until the card itself is narrower than 480px, then it drops under the text.
+   The button's type stays on AbButton (`shape="rounded"` `size="md"`). */
 
 .card {
+  container-type: inline-size; /* 📐 the 480px break is the card, not the viewport */
   position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
+  flex-direction: column;
+  align-items: flex-start;
   margin: 4px 0 8px;
-  padding: 16px;
+  padding: 20px; /* 📦 */
   border: 1px solid var(--ab-color-div, light-dark(#e7d9cf, #3a2e26));
   border-radius: 16px;
   background: light-dark(#fffdfb, #241910);
@@ -23,20 +25,68 @@
   outline-offset: 2px;
 }
 
-.samples { position: relative; display: flex; flex-wrap: wrap; gap: 10px; color: var(--ab-color-text, inherit); pointer-events: none; }
+/* 🔣 row 1: left-aligned, 16px between the 24px glyphs */
+.samples {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 16px;
+  width: 100%;
+  color: var(--ab-color-text, inherit);
+  pointer-events: none;
+}
 
-.copy { position: relative; display: flex; flex: 1 1 220px; flex-direction: column; gap: 4px; min-width: 0; pointer-events: none; }
+/* 📝 row 2, 14px under the glyphs. Open is centred on the text and does not wrap. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-top: 14px;
+}
 
-.copy strong { font-family: var(--ab-font-title, Mulish, sans-serif); font-size: 19px; font-weight: 800; }
+.copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  pointer-events: none;
+}
 
-.copy span { color: var(--ab-color-muted, #6d6258); font-size: 14px; }
+.copy strong {
+  font-family: var(--ab-font-title, Mulish, sans-serif); /* 🔠 */
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
 
-/* 🔘 the copy-button tokens: 44px, 14px padding. Type (14px / 14.5px, weight 650) comes from shape="rounded" size="md". */
+.copy span {
+  color: var(--ab-color-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* 🔘 height and padding are the button's own tokens. flex-shrink stays 0 so the label stays one line. */
 .open {
   position: relative;
   z-index: 1;
-  flex: none;
+  flex-shrink: 0;
+  margin-inline-start: auto;
   --ab-button-height: 44px;
   --ab-button-height-touch: 44px;
   --ab-button-padding-inline: 14px;
+}
+
+/* 📱 the card, not the viewport: Open drops under the text, left-aligned, its own width, 12px down */
+@container (max-width: 480px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .open { margin-inline-start: 0; }
 }

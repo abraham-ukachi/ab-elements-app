@@ -753,6 +753,43 @@ test.describe('icons nav 🧭', () => {
     });
     expect(drawer.lastBottom).toBeLessThanOrEqual(drawer.footTop + 1);
   });
+
+  // 🃏 glyphs on their own row. Open is beside the text at 1280 and under it at 390.
+  test('the browse card stacks the same way at every width', async ({ page }) => {
+    for (const width of [1280, 390] as const) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await openPage(page, '/docs/packages/icons');
+      const card = page.locator('[data-ab-part="browse-card"]');
+      const samples = card.locator('[data-ab-part="browse-samples"]');
+      const copy = card.locator('[data-ab-part="browse-copy"]');
+      const open = card.locator('[data-ab-part="browse-icons"]');
+      // 📦 20px on every side
+      const pad = await card.evaluate((el) => getComputedStyle(el).padding);
+      expect(pad).toBe('20px');
+      const glyph = await samples.locator('svg').first().boundingBox();
+      expect(Math.round(glyph?.width ?? 0)).toBe(24);
+      const s = (await samples.boundingBox())!;
+      const c = (await copy.boundingBox())!;
+      const o = (await open.boundingBox())!;
+      // 🔣 the glyph row is above the text, and they share a left edge
+      expect(s.y + s.height).toBeLessThanOrEqual(c.y);
+      expect(Math.abs(s.x - c.x)).toBeLessThan(4);
+      // 🔤 Open stays one line
+      const line = await open.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+      expect(line.scroll).toBeLessThanOrEqual(line.client + 1);
+      if (width === 1280) {
+        // ➡️ beside the text, vertically centred
+        expect(o.x).toBeGreaterThan(c.x + c.width - 4);
+        expect(Math.abs((c.y + c.height / 2) - (o.y + o.height / 2))).toBeLessThan(8);
+      } else {
+        // ⬇️ under the text, left-aligned, about 12px down
+        expect(o.y).toBeGreaterThanOrEqual(c.y + c.height + 8);
+        expect(o.y).toBeLessThanOrEqual(c.y + c.height + 20);
+        expect(Math.abs(o.x - c.x)).toBeLessThan(4);
+        expect(o.width).toBeLessThan(c.width);
+      }
+    }
+  });
 });
 
 
@@ -804,8 +841,13 @@ test.describe('icons screenshots 📸', () => {
     await openPage(page, '/docs/packages/icons');
     await page.locator('#ab-sidebar-list').evaluate((el) => { el.scrollTop = el.scrollHeight; });
     await page.screenshot({ path: join(ARTIFACTS, '22-sidebar-scrolled-bottom-1280x720-light.png') });
-    // ⬅️ the mobile left drawer, nested Icons group, light
+    // 🃏 the card at 1280: glyphs, then text with Open on the right
+    await page.locator('[data-ab-part="browse-card"]').screenshot({ path: join(ARTIFACTS, '24-browse-card-1280-light.png') });
+    // 🃏 the same card at 390: Open has dropped under the text
     await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, '/docs/packages/icons');
+    await page.locator('[data-ab-part="browse-card"]').screenshot({ path: join(ARTIFACTS, '25-browse-card-390-light.png') });
+    // ⬅️ the mobile left drawer, nested Icons group, light
     await openPage(page, '/icons');
     await swipe(page, 4, 260, 420);
     const nav = page.getByRole('dialog', { name: 'Site navigation' });
