@@ -74,6 +74,10 @@
 
 .filter { position: relative; }
 
+/* 🏷️ AbInput always emits a <label>, and the package has no way to omit it.
+   display:none takes it out of the layout and out of sight. The input's aria-label keeps the name. */
+.filter label { display: none; }
+
 .searchGlyph, .slash, .clear {
   position: absolute;
   z-index: 1;
@@ -81,11 +85,12 @@
   align-items: center;
 }
 
-/* 🔎 sits on the text line: the static label is ~1.4rem, then the field. Not the bottom of a tall box. */
+/* 🔎 the caption is gone, so the glyph shares the field's box. 0.75rem is AbInput's indicator padding. */
 .searchGlyph {
   left: 2px;
-  top: 2.55rem;
-  height: 24px;
+  top: 0;
+  bottom: 0.75rem;
+  height: auto;
   color: var(--ab-color-muted, #6d6258);
   pointer-events: none;
 }
@@ -104,7 +109,7 @@
   opacity: 1;
 }
 
-.slash, .clear { right: 4px; top: 1.9rem; }
+.slash, .clear { right: 4px; top: 0; bottom: 0.75rem; height: auto; }
 
 .slash {
   display: none;

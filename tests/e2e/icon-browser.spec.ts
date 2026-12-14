@@ -267,7 +267,7 @@ test.describe('icons axe 🪓', () => {
 
 
 test.describe('icons design 🎨', () => {
-  // 📏 the label sits with the slider, and the field label sits above the placeholder
+  // 📏 the weight label sits with the slider, and the search glyph sits on the field
   test('labels sit with their controls', async ({ page }) => {
     // 💻
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -286,10 +286,9 @@ test.describe('icons design 🎨', () => {
     expect(labelBox!.y).toBeGreaterThanOrEqual((group?.y ?? 0) - 2);
     expect(labelBox!.y).toBeLessThan((group?.y ?? 0) + (group?.height ?? 0));
     expect(sliderBox!.y).toBeLessThan((group?.y ?? 0) + (group?.height ?? 0));
-    // 🔎 the field label ends at or above the text box
-    const fieldLabel = await page.locator('label[for="icon-filter"]').boundingBox();
+    // 🔎 the caption is not on screen. The name lives on the input.
+    await expect(page.locator('label[for="icon-filter"]')).toBeHidden();
     const field = await page.locator('#icon-filter').boundingBox();
-    expect(fieldLabel!.y + fieldLabel!.height).toBeLessThanOrEqual(field!.y + 4);
     // 🔎 the search glyph lines up with the text box
     const glyphBox = await page.locator('[data-ab-part="icon-search"]').boundingBox();
     const glyphMid = (glyphBox?.y ?? 0) + (glyphBox?.height ?? 0) / 2;
@@ -387,9 +386,9 @@ test.describe('icons design 🎨', () => {
     await expect(page.locator('#icon-cell-bolt')).toHaveAttribute('aria-selected', 'true');
   });
 
-  // 🔎 the filter label stays at or above AA. The muted caption (13px / 600) is still the component's job.
-  test('filter label clears AA in both themes', async ({ page }) => {
-    // 📱 the faint case
+  // 🔎 no visible caption. The name is the sentence-case aria-label, and the placeholder stays.
+  test('the filter has a name and no visible caption', async ({ page }) => {
+    // 📱 the shot where the caption used to paint
     await page.setViewportSize({ width: 390, height: 844 });
     // 🌗
     for (const theme of ['light', 'dark'] as const) {
@@ -399,38 +398,14 @@ test.describe('icons design 🎨', () => {
       const current = await page.locator('html').getAttribute('data-theme');
       if (theme === 'dark' && current !== 'dark') await page.getByRole('button', { name: 'Switch to dark theme' }).click();
       if (theme === 'light' && current === 'dark') await page.getByRole('button', { name: 'Switch to light theme' }).click();
-      // ⏳ the theme colour transition has to finish before the contrast sample
       await expect(page.locator(`html[data-theme="${theme}"]`)).toHaveCount(1);
-      await page.waitForTimeout(400);
-      // 🔢 the painted colour, then the ratio (the maths stays in the test, not in the page)
-      const sample = await page.locator('label[for="icon-filter"]').evaluate((label) => {
-        // 🎨 walk up to a painted surface
-        let node: Element | null = label;
-        let background = 'rgba(0, 0, 0, 0)';
-        while (node) {
-          const painted = getComputedStyle(node).backgroundColor;
-          if (painted && painted !== 'rgba(0, 0, 0, 0)' && painted !== 'transparent') { background = painted; break; }
-          node = node.parentElement;
-        }
-        // 🖋️
-        const style = getComputedStyle(label);
-        return { color: style.color, opacity: Number(style.opacity), background };
-      });
-      // 💡 sRGB relative luminance
-      const parse = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number);
-      const lin = (channel: number) => { const c = channel / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-      const lum = (rgb: number[]) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
-      const fg = parse(sample.color);
-      const bg = parse(sample.background);
-      const blended = [0, 1, 2].map((i) => Math.round(fg[i] * sample.opacity + bg[i] * (1 - sample.opacity)));
-      const hi = Math.max(lum(blended), lum(bg));
-      const lo = Math.min(lum(blended), lum(bg));
-      const ratio = (hi + 0.05) / (lo + 0.05);
-      // ✅ AA for normal text
-      expect(ratio, JSON.stringify(sample)).toBeGreaterThanOrEqual(4.5);
-      // 🪓 the label itself
-      const axe = await new AxeBuilder({ page }).include('label[for="icon-filter"]').withTags(['wcag2aa']).analyze();
-      expect(axe.violations.filter((item) => item.id === 'color-contrast')).toEqual([]);
+      // ♿
+      const field = page.getByRole('textbox', { name: 'Filter icons' });
+      await expect(field).toBeVisible();
+      await expect(field).toHaveAttribute('aria-label', 'Filter icons');
+      await expect(field).toHaveAttribute('placeholder', 'Filter by name, e.g. arrow');
+      // 🏷️ the package label is in the tree and not on screen
+      await expect(page.locator('label[for="icon-filter"]')).toBeHidden();
     }
   });
 
