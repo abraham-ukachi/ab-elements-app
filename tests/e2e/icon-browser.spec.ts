@@ -787,6 +787,22 @@ test.describe('icons nav 🧭', () => {
         expect(o.y).toBeLessThanOrEqual(c.y + c.height + 20);
         expect(Math.abs(o.x - c.x)).toBeLessThan(4);
         expect(o.width).toBeLessThan(c.width);
+        // 🔣 one 24px line: each glyph is wholly inside it, or wholly clipped
+        await expect(samples).toHaveAttribute('aria-hidden', 'true');
+        const row = await samples.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const glyphs = [...el.querySelectorAll('svg')].map((svg) => {
+            const glyph = svg.getBoundingClientRect();
+            const inside = glyph.top >= box.top - 1 && glyph.bottom <= box.bottom + 1 && glyph.left >= box.left - 1 && glyph.right <= box.right + 1;
+            const outside = glyph.bottom <= box.top + 1 || glyph.top >= box.bottom - 1 || glyph.right <= box.left + 1 || glyph.left >= box.right + 1;
+            return { inside, outside };
+          });
+          return { height: box.height, glyphs };
+        });
+        expect(Math.round(row.height)).toBe(24);
+        expect(row.glyphs.length).toBeGreaterThan(0);
+        expect(row.glyphs.every((glyph) => glyph.inside !== glyph.outside)).toBe(true);
+        expect(row.glyphs.some((glyph) => glyph.outside)).toBe(true);
       }
     }
   });

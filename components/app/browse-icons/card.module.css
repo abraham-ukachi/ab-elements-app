@@ -1,3 +1,37 @@
+/*
+* @license MIT
+* ~~~~~~~~~~~~
+* ab-elements-app
+* ~~~~~~~~~~~~
+* Copyright (c) 2026 Abraham Ukachi. The abElements Project.
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the 'Software'), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* @project: ab-elements-app
+* @name: Browse icons card
+* @file: components/app/browse-icons/card.module.css
+* @type: CSS
+* @authors: Abraham Ukachi <abrahamukachi@gmail.com>
+*
+* @since: 0.2.38
+*/
+
 /* 🔣 the Browse all icons card. Glyphs are always their own row. Open sits beside the
    text until the card itself is narrower than 480px, then it drops under the text.
    The button's type stays on AbButton (`shape="rounded"` `size="md"`). */
@@ -25,14 +59,18 @@
   outline-offset: 2px;
 }
 
-/* 🔣 row 1: left-aligned, 16px between the 24px glyphs */
+/* 🔣 row 1: one 24px line. Wrap stays on so a glyph that does not fit moves
+   wholly to the next line, and overflow clips that line instead of slicing a glyph. */
 .samples {
   position: relative;
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: flex-start;
   gap: 16px;
   width: 100%;
+  height: 24px; /* 📏 exactly one glyph */
+  overflow: hidden; /* ✂️ the next line is fully outside */
   color: var(--ab-color-text, inherit);
   pointer-events: none;
 }
