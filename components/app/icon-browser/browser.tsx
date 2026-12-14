@@ -533,6 +533,9 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
           <p className={styles.leadMobile}>{labels.leadMobile}</p>
           {/* 🔎 🎚️ 📏 a column at 390: filter, then variant, then weight. flex-grow stays off. */}
           <div className={styles.toolbar} data-ab-part="icon-toolbar">
+            {/* 🔎 the "Filter icons" label is AbInput's own <label>. Theme css/typography.css sets
+                `label { opacity: var(--opacity-text-inactive) }` (0.54 in dark) and the component
+                does not reset it, so the caption stays faint. That reset belongs on `.abInputLabel`. */}
             <div className={styles.filter} data-ab-part="icon-filter">
               {/* 🔎 decorative. AbInput's own icon is a nameless disabled button, so this one is hidden from AT. */}
               <span className={styles.searchGlyph} data-ab-part="icon-search" aria-hidden="true">

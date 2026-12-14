@@ -92,6 +92,18 @@
 
 .field { padding-left: 28px; }
 
+/* 🔎 the typed query is the text colour at 500. The placeholder is the muted token.
+   AbInput leaves both as `inherit`, and the theme never paints a placeholder. */
+.filter input {
+  color: var(--ab-color-text);
+  font-weight: 500;
+}
+
+.filter input::placeholder {
+  color: var(--ab-color-muted);
+  opacity: 1;
+}
+
 .slash, .clear { right: 4px; top: 1.9rem; }
 
 .slash {
