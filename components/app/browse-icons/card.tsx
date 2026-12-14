@@ -44,6 +44,8 @@
 import type { ReactElement } from 'react';
 // 🔗
 import { AbLink } from 'ab-nextjs-components/ab-link';
+// 🔘 the same rounded medium scale as the copy buttons
+import AbButton from 'ab-nextjs-components/ab-button';
 // 🔣
 import { AbIcon } from 'ab-nextjs-components/ab-icon';
 // 🔣 ten sample glyphs, outlined
@@ -80,9 +82,10 @@ export type BrowseIconsLabels = { title: string; meta: string; open: string };
  * @returns { ReactElement }
  */
 export default function BrowseIconsCard({ labels }: { labels: BrowseIconsLabels }): ReactElement {
-  // 🔗 one link. The arrow is not its own control.
+  // 🔗 the card surface is a link. Open is the same rounded medium button as Copy JSX, and it is the named control.
   return (
-    <AbLink href="/icons" className={styles.card} data-ab-part="browse-icons">
+    <div className={styles.card}>
+      <AbLink href="/icons" className={styles.hit} tabIndex={-1} aria-hidden="true" />
       <span className={styles.samples} aria-hidden="true">
         {SAMPLES.map(([name, svg]) => <AbIcon key={name} name={name} svg={svg} size={28} />)}
       </span>
@@ -90,10 +93,17 @@ export default function BrowseIconsCard({ labels }: { labels: BrowseIconsLabels 
         <strong>{labels.title}</strong>
         <span>{labels.meta}</span>
       </span>
-      <span className={styles.open} aria-hidden="true">
-        {labels.open}
-        <AbIcon name="arrow_forward" svg={arrow} size={18} />
-      </span>
-    </AbLink>
+      <AbButton
+        href="/icons"
+        data-ab-part="browse-icons"
+        type="filled"
+        rounded={false}
+        shape="rounded"
+        size="md"
+        className={styles.open}
+        label={labels.open}
+        endIcon={<AbIcon name="arrow_forward" svg={arrow} size={18} />}
+      />
+    </div>
   );
 }

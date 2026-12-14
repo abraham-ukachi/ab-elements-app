@@ -498,8 +498,16 @@ test.describe('icons nav 🧭', () => {
     await expect(page.locator('[data-ab-part="icon-crumbs"]')).toContainText('All icons');
     // 📦 the package page card
     await openPage(page, '/docs/packages/icons');
-    await expect(page.locator('[data-ab-part="browse-icons"]')).toBeVisible();
-    await expect(page.locator('[data-ab-part="browse-icons"]')).toHaveAttribute('href', '/icons');
+    const open = page.locator('[data-ab-part="browse-icons"]');
+    await expect(open).toBeVisible();
+    await expect(open).toHaveAttribute('href', '/icons');
+    // 🔤 the same rounded medium scale as the copy buttons
+    const type = await open.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { size: style.fontSize, weight: String(style.fontWeight) };
+    });
+    expect(type.weight).toBe('650');
+    expect(['14px', '14.5px']).toContain(type.size);
   });
 
   // 📱 the top bar is gone, the drawer lists All icons, Packages is current

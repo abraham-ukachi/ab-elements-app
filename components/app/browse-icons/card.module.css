@@ -1,6 +1,7 @@
 /* 🔣 the package-page card. The whole surface is one link. */
 
 .card {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -14,27 +15,28 @@
   text-decoration: none;
 }
 
+/* 🔗 the rest of the card. Open is the button on top, so this one stays out of the tab order. */
+.hit { position: absolute; inset: 0; border-radius: inherit; }
+
 .card:focus-visible {
   outline: 2px solid light-dark(#8b6340, #d8b085);
   outline-offset: 2px;
 }
 
-.samples { display: flex; flex-wrap: wrap; gap: 10px; color: var(--ab-color-text, inherit); }
+.samples { position: relative; display: flex; flex-wrap: wrap; gap: 10px; color: var(--ab-color-text, inherit); pointer-events: none; }
 
-.copy { display: flex; flex: 1 1 220px; flex-direction: column; gap: 4px; min-width: 0; }
+.copy { position: relative; display: flex; flex: 1 1 220px; flex-direction: column; gap: 4px; min-width: 0; pointer-events: none; }
 
 .copy strong { font-family: var(--ab-font-title, Mulish, sans-serif); font-size: 19px; font-weight: 800; }
 
 .copy span { color: var(--ab-color-muted, #6d6258); font-size: 14px; }
 
+/* 🔘 the copy-button tokens: 44px, 14px padding. Type (14px / 14.5px, weight 650) comes from shape="rounded" size="md". */
 .open {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 10px;
-  background: light-dark(#8b6340, #d8b085);
-  color: light-dark(#fffdfb, #19120c);
-  font-weight: 700;
+  position: relative;
+  z-index: 1;
+  flex: none;
+  --ab-button-height: 44px;
+  --ab-button-height-touch: 44px;
+  --ab-button-padding-inline: 14px;
 }
