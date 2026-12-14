@@ -402,8 +402,10 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
   const [query, setQuery] = useState('');
   // 🖼️
   const [glyphs, setGlyphs] = useState<Record<string, Glyph> | null>(null);
-  // 💻
+  // 💻 false until matchMedia runs. Opening the drawer before that puts it on screen next to the aside at ≥ 1180.
   const [wide, setWide] = useState(false);
+  // ⏳ the breakpoint is known. The drawer stays closed until then.
+  const [breakpointReady, setBreakpointReady] = useState(false);
   // 📐
   const [columns, setColumns] = useState(4);
   // 🎯
@@ -456,6 +458,8 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
     const apply = () => setWide(media.matches);
     // 💻
     apply();
+    // ✅ the drawer may open now that we know the width
+    setBreakpointReady(true);
     // 👂
     media.addEventListener('change', apply);
     // 🧹
@@ -692,7 +696,7 @@ export default function IconBrowser({ catalog, labels }: IconBrowserProps): Reac
         </div>
         {/* 🚪 below 1180. Labelled by its own h2, not a second "Icon details". */}
         <AbDrawer
-          open={Boolean(selected) && !wide}
+          open={breakpointReady && Boolean(selected) && !wide}
           onClose={() => write({ ...state, icon: null })}
           side="right"
           tier="aside"
