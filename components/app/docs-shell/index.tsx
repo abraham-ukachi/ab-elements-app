@@ -403,21 +403,23 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
     return tab;
   });
 
-  // ⬅️ the nav drawer = the laptop sidebar's content (versions as mono meta)
+  // ⬅️ the nav drawer gets the same tree as the sidebar. A row with children is a group (0.8.4).
   const navSections = useMemo(() => sections.map((section) => ({
     id: section.id ?? section.label ?? 'nav',
     label: section.label,
-    // 🌳 the drawer has no nested rows, so a package's children follow the parent
-    items: section.items.flatMap((item) => {
-      const row = { href: item.href, label: String(item.label ?? ''), icon: item.icon, meta: typeof item.badge === 'string' ? item.badge : undefined, exact: item.exact };
-      const children = (item.items ?? []).map((child) => ({
-        href: child.href,
-        label: String(child.label ?? ''),
-        icon: child.icon,
-        meta: typeof child.badge === 'string' ? child.badge : undefined,
-        exact: child.exact,
-      }));
-      return [row, ...children];
+    items: section.items.map(function toDrawerItem(item): { id?: string; href: string; label: string; icon?: string; meta?: string; exact?: boolean; items?: ReturnType<typeof toDrawerItem>[] } {
+      // 🏷️ a group's meta, or a leaf's version badge
+      const meta = typeof item.meta === 'string' ? item.meta : typeof item.badge === 'string' ? item.badge : undefined;
+      // 🌳 children stay nested, so All icons is never a sibling of Icons
+      return {
+        id: item.id,
+        href: item.href,
+        label: typeof item.label === 'string' ? item.label : '',
+        icon: item.icon,
+        meta,
+        exact: item.exact,
+        items: item.items?.map(toDrawerItem),
+      };
     }),
   })), [sections]);
 

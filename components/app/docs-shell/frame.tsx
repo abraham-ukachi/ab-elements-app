@@ -115,13 +115,14 @@ export default async function DocsShellFrame({ locale, children }: DocsShellFram
       items: section.id === 'packages'
         // 🏷️ fidelity spec: display names (Fonts, Icons…) + the real version; the mono `ab-nextjs-*` name stays on the cards
         ? packages.map((pkg) => (pkg.id === 'icons'
-          // 🔣 Overview is the package page. All icons is the browser. No New badge.
+          // 🔣 a collapsible group (0.8.4). The row is a toggle, so Overview is the package page.
+          //    meta is the mono version. The package opens the group when a child is current, and remembers a toggle.
           ? {
+            id: 'icons',
             href: ICONS_PACKAGE_HREF,
             icon: PACKAGE_ICONS[pkg.id],
             label: pkg.title,
-            badge: pkg.versionLabel,
-            exact: true,
+            meta: pkg.versionLabel,
             items: [
               { id: 'icons-overview', href: ICONS_PACKAGE_HREF, icon: 'description', label: tk('sidebar.items.overview'), exact: true },
               { id: 'icons-all', href: ICONS_BROWSER_HREF, icon: 'interests', label: tk('sidebar.items.allIcons'), exact: true },
