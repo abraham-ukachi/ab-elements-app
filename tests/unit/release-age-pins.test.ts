@@ -58,7 +58,8 @@
 *       on 2026-12-04 (24h after 2026-12-03T00:07:44.587Z).
 *       🎨 theme 0.3.11 used milliseconds and was removed for 0.2.38, which does not
 *       merge before 04:57:45.825 Paris on 2026-12-06 (24h after 2026-12-05T03:57:45.825Z).
-*       With the list gone, only the empty-list guard remains.
+*       🧩 components 0.8.4 is pinned until 2026-12-15 13:33:53 Paris
+*       (24h after 2026-12-14T12:33:53.209Z, tag v0.8.4). No older components pin was left in the list.
 */
 
 import { readFileSync } from 'node:fs'; // 📂

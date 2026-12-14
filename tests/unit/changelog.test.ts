@@ -238,7 +238,7 @@ describe('changelog link safety 🔒', () => {
 
 describe('installed packages 🚦', () => {
   it('accepts the app and every installed package version', () => {
-    // 📚 today's node_modules (hooks 0.1.9, components 0.8.3, icons 0.3.1, theme 0.3.11)
+    // 📚 today's node_modules (hooks 0.1.9, components 0.8.4, icons 0.3.1, theme 0.3.11)
     const audit = auditChangelogs(loadChangelogs());
     // ✅ nothing missing, Unreleased, or badly headed
     expect(audit.failures).toEqual([]);
@@ -250,7 +250,7 @@ describe('installed packages 🚦', () => {
       'ab-nextjs-theme@0.3.11',
       'ab-nextjs-hooks@0.1.9',
       'ab-nextjs-core@0.2.4',
-      'ab-nextjs-components@0.8.3',
+      'ab-nextjs-components@0.8.4',
       'ab-nextjs-i18n@0.1.0',
     ]);
   });

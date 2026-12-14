@@ -18,8 +18,8 @@ importers:
         specifier: 0.2.6
         version: 0.2.6(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       ab-nextjs-components:
-        specifier: ^0.8.3
-        version: 0.8.3(3dc8e61357d0efc55db6e00e7c6a30cf)
+        specifier: ^0.8.4
+        version: 0.8.4(3dc8e61357d0efc55db6e00e7c6a30cf)
       ab-nextjs-core:
         specifier: 0.2.4
         version: 0.2.4(clsx@2.1.1)(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1530,8 +1530,8 @@ packages:
       react-dom:
         optional: true
 
-  ab-nextjs-components@0.8.3:
-    resolution: {integrity: sha512-KMw0qpiwV+6K1wDH4m62gkdHM6s4zQy/jnYBzKp9KM6zu3F+OM7SxE1QN//XxJxGlKHiqXiZ48S3qfJ8I53Xhg==}
+  ab-nextjs-components@0.8.4:
+    resolution: {integrity: sha512-zOFxC7qspTi8kxKNZ6fEdFbQ/YAaHIYjjF7MgiITaAta2xBNnxLu2y/aZxm+dxQ29zRGHL6yKuPAYB2h9yAnhw==}
     peerDependencies:
       ab-nextjs-animations: ^0.2.5
       ab-nextjs-hooks: ^0.1.9
@@ -5198,7 +5198,7 @@ snapshots:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
-  ab-nextjs-components@0.8.3(3dc8e61357d0efc55db6e00e7c6a30cf):
+  ab-nextjs-components@0.8.4(3dc8e61357d0efc55db6e00e7c6a30cf):
     dependencies:
       ab-nextjs-animations: 0.2.6(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       ab-nextjs-hooks: 0.1.9(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
