@@ -33,8 +33,6 @@ allowBuilds:
 # 🧹 Dec 5 2026: theme 0.3.11's pin is removed for the 0.2.38 branch, which will not merge
 #    before the window clears (published 2026-12-05 04:57:45.825 Paris, safe to drop at or
 #    after 2026-12-06 04:57:45.825 Paris). The list is empty again.
-# 🧩 Dec 14 2026: components 0.8.4 is inside the one-day window (D33).
-#    published 2026-12-14T12:33:53.209Z (13:33:53.209 Paris), tag v0.8.4.
-#    The pin stops being needed at 2026-12-15 13:33:53 Paris (publish time plus 24h).
-minimumReleaseAgeExclude:
-  - ab-nextjs-components@0.8.4 # D33: expires 2026-12-15 13:33:53 Paris
+# 🧹 Dec 16 2026: components 0.8.4 is past a day old (published 2026-12-14 13:33:53.209 Paris,
+#    tag v0.8.4, safe to drop at or after 2026-12-15 13:33:53 Paris), so its pin is gone
+#    (list empty again). The dependency stays ^0.8.4.
