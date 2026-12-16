@@ -108,7 +108,7 @@ import { querySearchHits, suggestCachedSearch, toSearchGroups, warmSearchIndex }
 // import the main-pane scroll for a `#hash` result 📜
 import { scrollSearchHit } from '@/lib/search-scroll';
 // import the repo URL (the GitHub button) 🐙
-import { GITHUB_URL } from '@/lib/nav';
+import { GITHUB_URL, bottomPackagesActive, shellActiveHref } from '@/lib/nav';
 
 
 // 🏷️ every (already translated) label the shell needs, built by the server layout
@@ -327,6 +327,8 @@ function ShellBar({ topLinks }: Readonly<{ topLinks: { href: string; label: stri
       //    `hotkey={false}` is what turns the listener off. `shortcut` only paints ⌘K / Ctrl+K ⌨️
       search={<SearchField label={labels.search} />}
       nav={topLinks}
+      // 🎯 Packages lights up on package pages, Icons on /icons, without moving the Home anchors
+      activeHref={shellActiveHref(pathname)}
       labels={{ nav: labels.nav, more: labels.more }}
       // 🎯 spec order: [nav] · divider · GitHub · globe · theme pill
       actions={
@@ -401,20 +403,41 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
     return tab;
   });
 
-  // ⬅️ the nav drawer = the laptop sidebar's content (versions as mono meta)
+  // ⬅️ the nav drawer gets the same tree as the sidebar. A row with children is a group (0.8.4).
   const navSections = useMemo(() => sections.map((section) => ({
     id: section.id ?? section.label ?? 'nav',
     label: section.label,
-    items: section.items.map((item) => ({ href: item.href, label: String(item.label ?? ''), icon: item.icon, meta: typeof item.badge === 'string' ? item.badge : undefined })),
+    items: section.items.map(function toDrawerItem(item): { id?: string; href: string; label: string; icon?: string; meta?: string; exact?: boolean; items?: ReturnType<typeof toDrawerItem>[] } {
+      // 🏷️ a group's meta, or a leaf's version badge
+      const meta = typeof item.meta === 'string' ? item.meta : typeof item.badge === 'string' ? item.badge : undefined;
+      // 🌳 children stay nested, so All icons is never a sibling of Icons
+      return {
+        id: item.id,
+        href: item.href,
+        label: typeof item.label === 'string' ? item.label : '',
+        icon: item.icon,
+        meta,
+        exact: item.exact,
+        items: item.items?.map(toDrawerItem),
+      };
+    }),
   })), [sections]);
 
   // 🔎 the index: async, so the drawer shows "Searching…" (aria-busy) and, on failure, offline / retry
   const search = useCallback(async (query: string) => {
+    // 🔣 start the icons chunk now, so it is not in the shell's first-load JS
+    const iconsModule = import('@/lib/icons-search');
     // 📄 hits from the cached snapshot (this fetch rejects when offline; it is never an empty success)
     const hits = await querySearchHits(locale, query);
     // 📦 one group per package. General docs, guides, and the changelog share a leading Docs group.
     //    `EN` only on a leftover fallback row.
-    return toSearchGroups(hits, t('drawers.docsGroup'), { badge: 'EN', badgeLabel: t('drawers.englishOnly') }); // 🏳️
+    const groups = toSearchGroups(hits, t('drawers.docsGroup'), { badge: 'EN', badgeLabel: t('drawers.englishOnly') }); // 🏳️
+    // 🔣 the shared icons file (cached after the first search). A miss adds nothing.
+    const { queryIconHits, toIconGroup } = await iconsModule;
+    // 🔣
+    const icons = toIconGroup(await queryIconHits(query), t('drawers.iconsGroup'));
+    // 📦 locale groups, then Icons
+    return icons ? [...groups, icons] : groups;
   }, [locale, t]);
   // 💡 "Did you mean …?": the snapshot's dictionary, only after a successful load
   const suggest = useCallback((query: string): string | null => suggestCachedSearch(locale, query), [locale]);
@@ -463,7 +486,7 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
               />
             }
             // 📱 Home · Packages · Search · Profile: no pill, 25px icons, translucent + blur
-            navBar={<AbNavbar items={tabs} label={labels.bottomBar} indicator="none" blur />}
+            navBar={<AbNavbar items={tabs} label={labels.bottomBar} indicator="none" blur activeHref={bottomPackagesActive(pathname) ? '/#packages' : undefined} />}
           >
             {children}
           </AbAppLayout>

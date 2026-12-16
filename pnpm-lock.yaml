@@ -18,8 +18,8 @@ importers:
         specifier: 0.2.6
         version: 0.2.6(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       ab-nextjs-components:
-        specifier: ^0.8.2
-        version: 0.8.2(3dc8e61357d0efc55db6e00e7c6a30cf)
+        specifier: ^0.8.4
+        version: 0.8.4(3dc8e61357d0efc55db6e00e7c6a30cf)
       ab-nextjs-core:
         specifier: 0.2.4
         version: 0.2.4(clsx@2.1.1)(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1530,8 +1530,8 @@ packages:
       react-dom:
         optional: true
 
-  ab-nextjs-components@0.8.2:
-    resolution: {integrity: sha512-1+9owq7J1g9TYWhEV2qhCA6JkSqKRWBnu+G8X+bnmofrOrOM7apVCnXvwWFnBTrwNysoVTwc+/AuDV4AjKVPmg==}
+  ab-nextjs-components@0.8.4:
+    resolution: {integrity: sha512-zOFxC7qspTi8kxKNZ6fEdFbQ/YAaHIYjjF7MgiITaAta2xBNnxLu2y/aZxm+dxQ29zRGHL6yKuPAYB2h9yAnhw==}
     peerDependencies:
       ab-nextjs-animations: ^0.2.5
       ab-nextjs-hooks: ^0.1.9
@@ -2466,6 +2466,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   globals@14.0.0:
     resolution: {integrity: sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ==}
@@ -3366,6 +3367,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -5196,7 +5198,7 @@ snapshots:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
-  ab-nextjs-components@0.8.2(3dc8e61357d0efc55db6e00e7c6a30cf):
+  ab-nextjs-components@0.8.4(3dc8e61357d0efc55db6e00e7c6a30cf):
     dependencies:
       ab-nextjs-animations: 0.2.6(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       ab-nextjs-hooks: 0.1.9(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

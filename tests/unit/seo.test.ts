@@ -84,10 +84,13 @@ describe('app/sitemap', () => {
     // the entries after Home's 4: the changelog (0.2.29), then every docs page
     const rest = sitemap().slice(4);
     const changelog = rest.filter((entry) => entry.url.includes('/changelog'));
-    const docs = rest.filter((entry) => !entry.url.includes('/changelog'));
+    const icons = rest.filter((entry) => /^\/(?:(?:fr|es|ru)\/)?icons$/.test(new URL(entry.url).pathname));
+    const docs = rest.filter((entry) => !entry.url.includes('/changelog') && !entry.url.includes('/icons'));
 
     // 📜 /changelog in all 4 locales
     expect(changelog.map((entry) => entry.url)).toEqual([url('/changelog'), url('/fr/changelog'), url('/es/changelog'), url('/ru/changelog')]);
+    // 🔣 /icons in all 4 locales
+    expect(icons.map((entry) => entry.url)).toEqual([url('/icons'), url('/fr/icons'), url('/es/icons'), url('/ru/icons')]);
     // 🌍 4 locales per docs page
     expect(docs.length).toBeGreaterThan(0);
     expect(docs.length % 4).toBe(0);
