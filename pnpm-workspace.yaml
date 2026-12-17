@@ -36,3 +36,14 @@ allowBuilds:
 # 🧹 Dec 16 2026: components 0.8.4 is past a day old (published 2026-12-14 13:33:53.209 Paris,
 #    tag v0.8.4, safe to drop at or after 2026-12-15 13:33:53 Paris), so its pin is gone
 #    (list empty again). The dependency stays ^0.8.4.
+# 🎨 Dec 17 2026: theme 0.3.12 is inside the one-day window (D33).
+#    published 2026-12-16T23:15:02.376Z (2026-12-17 00:15:02.376 Paris).
+#    integrity sha512-d7BY7/wUcHmxmd/18oUZkg5Gok/vRSoOsFPTuMEvyeYjmUXP1SfXtpTOqrCra1J1tLtqxU/dqWtvQ1eG/kW+eA==
+#    The pin stops being needed at 2026-12-18 00:15:02.376 Paris (publish time plus 24h).
+# 🧩 Dec 17 2026: components 0.8.6 is inside the one-day window (D33).
+#    published 2026-12-17T18:41:42.326Z (2026-12-17 19:41:42.326 Paris).
+#    integrity sha512-o+H1nM32/t6u+fgk8zJCYUzFISsHj+Ik0n6zXI1JbFOe5tMi8w9dDZ8SlYOOihFcTJ9K2cQXHBkRE4I/kvA16A==
+#    The pin stops being needed at 2026-12-18 19:41:42.326 Paris (publish time plus 24h).
+minimumReleaseAgeExclude:
+  - ab-nextjs-theme@0.3.12 # D33: expires 2026-12-18 00:15:02.376 Paris
+  - ab-nextjs-components@0.8.6 # D33: expires 2026-12-18 19:41:42.326 Paris
