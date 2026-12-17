@@ -243,7 +243,7 @@ describe('installed packages 🚦', () => {
     // ✅ nothing missing, Unreleased, or badly headed
     expect(audit.failures).toEqual([]);
     expect(audit.passed.map((item) => `${item.name}@${item.version}`)).toEqual([
-      'ab-elements-app@0.2.38',
+      'ab-elements-app@0.2.39',
       'ab-nextjs-fonts@0.2.8',
       'ab-nextjs-icons@0.3.1',
       'ab-nextjs-animations@0.2.6',

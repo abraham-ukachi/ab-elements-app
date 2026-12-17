@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.39](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.38...v0.2.39) (2026-12-17)
+
+* :wheelchair: Move keyboard focus onto a `#hash` search result after the main pane scrolls to it. A heading that cannot take focus gets `tabindex="-1"`, and `focus({ preventScroll: true })` leaves the scroll where it landed
+* :wheelchair: Let Search stack on the left nav and on Settings. The first Escape clears a query, the next closes Search and returns focus inside the drawer underneath, and the Escape after that closes that drawer and returns to its opener
+* :bug: Read the icon browser's `{count}` and `{query}` strings with `t.raw`, so dev does not throw `FORMATTING_ERROR` before the browser fills them
+* :lipstick: Scope the icon cell hover fill to `@media (hover: hover)`, so a tap does not leave the tint stuck. Focus and the selected tile are unchanged
+* :white_check_mark: Cover stacked Escape, hash focus, the Icons group, the left drawer, the icon detail drawer, and focus not fully covered on Home, docs, icons and the changelog
+* :white_check_mark: Run axe on the open overlay at 390, 768, 1180 and 1920, in light and dark, in en, fr, es and ru, including `/icons`
+* :arrow_up: Use ab-nextjs-theme 0.3.12 (published 2026-12-16T23:15:02.376Z, 2026-12-17 00:15:02.376 Paris). An exact release-age pin expires 2026-12-18 00:15:02.376 Paris. Hover styles in the theme sit inside `@media (hover: hover)`
+* :arrow_up: Use ab-nextjs-components 0.8.6 (published 2026-12-17T18:41:42.326Z, 2026-12-17 19:41:42.326 Paris). An exact release-age pin expires 2026-12-18 19:41:42.326 Paris. The Home Copy glyph stays 20×20 inside the 44×44 button even when the theme stylesheet loads last
+
 ### [0.2.38](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.37...v0.2.38) (2026-12-14)
 
 * :sparkles: Add `/icons` (en, fr, es, ru): browse 275 outlined and 248 filled glyphs, filter by name or keyword, switch outlined/filled, and set the weight from 100 to 700
