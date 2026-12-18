@@ -60,10 +60,11 @@
 *       merge before 04:57:45.825 Paris on 2026-12-06 (24h after 2026-12-05T03:57:45.825Z).
 *       🧩 components 0.8.4 used seconds and was removed after 13:33:53 Paris
 *       on 2026-12-15 (24h after 2026-12-14T12:33:53.209Z, tag v0.8.4).
-*       🎨 theme 0.3.12 keeps milliseconds: published 2026-12-16T23:15:02.376Z
-*       (2026-12-17 00:15:02.376 Paris), safe to drop at or after 2026-12-18 00:15:02.376 Paris.
-*       🧩 components 0.8.6 keeps milliseconds: published 2026-12-17T18:41:42.326Z
-*       (2026-12-17 19:41:42.326 Paris), safe to drop at or after 2026-12-18 19:41:42.326 Paris.
+*       🎨 theme 0.3.12 used milliseconds and was removed after 00:15:02.376 Paris
+*       on 2026-12-18 (24h after 2026-12-16T23:15:02.376Z). The dependency stays ^0.3.12.
+*       🧩 components 0.8.6 used milliseconds and was removed after 19:41:42.326 Paris
+*       on 2026-12-18 (24h after 2026-12-17T18:41:42.326Z). The dependency stays ^0.8.6.
+*       With the list gone, only the empty-list guard remains.
 */
 
 import { readFileSync } from 'node:fs'; // 📂
