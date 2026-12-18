@@ -36,3 +36,7 @@ allowBuilds:
 # 🧹 Dec 16 2026: components 0.8.4 is past a day old (published 2026-12-14 13:33:53.209 Paris,
 #    tag v0.8.4, safe to drop at or after 2026-12-15 13:33:53 Paris), so its pin is gone
 #    (list empty again). The dependency stays ^0.8.4.
+# 🧹 Dec 18 2026: theme 0.3.12 and components 0.8.6 are past a day old, so their pins are gone
+#    (list empty again). The dependencies stay ^0.3.12 and ^0.8.6.
+#    theme 0.3.12 published 2026-12-17 00:15:02.376 Paris, safe to drop at or after 2026-12-18 00:15:02.376 Paris.
+#    components 0.8.6 published 2026-12-17 19:41:42.326 Paris, safe to drop at or after 2026-12-18 19:41:42.326 Paris.

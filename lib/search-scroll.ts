@@ -30,7 +30,7 @@
 * @authors: Abraham Ukachi <abrahamukachi@gmail.com>
 *
 * Example usage:
-*   1+|> scrollSearchHit('/docs/installation#requirements') // scrolls #main-content, not the document 📜
+*   1+|> scrollSearchHit('/docs/installation#requirements') // scrolls #main-content, then focuses the heading 📜
 *    -|>
 *
 */
@@ -59,10 +59,48 @@ const SCROLL_WINDOW_MS = 800;
 
 
 /**
+ * `canTakeFocus` - true when the element can already be focused 🎯
+ *
+ * A `tabindex` of any value counts (including `-1`). Links need an href. The rest of the
+ * usual controls are buttons and fields.
+ *
+ * @param { HTMLElement } el - the hash target
+ * @returns { boolean }
+ */
+function canTakeFocus(el: HTMLElement): boolean {
+  // 🔢 tabindex="-1" is already a programmatic target
+  if (el.hasAttribute('tabindex')) return true;
+  // 🔗
+  if (el.tagName === 'A') return el.hasAttribute('href');
+  // 🔘
+  return el.tagName === 'BUTTON' || el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA';
+}
+
+
+/**
+ * `focusSearchTarget` - move keyboard focus onto the hash target without scrolling 🎯
+ *
+ * Headings are not focusable until they get `tabindex="-1"`. `preventScroll` keeps the
+ * pane where `scrollToAbSection` just put it.
+ *
+ * @param { HTMLElement } el - the element whose id is the fragment
+ * @returns { void }
+ */
+function focusSearchTarget(el: HTMLElement): void {
+  // 🏷️ only when nothing else can focus it
+  if (!canTakeFocus(el)) el.setAttribute('tabindex', '-1');
+  // 🎯 do not pull the pane back to the opener
+  el.focus({ preventScroll: true });
+}
+
+
+/**
  * `scrollSearchHit` - scroll `#id` inside the main pane 📜
  *
  * No hash: nothing to do (a page result just navigates). The link itself is `AbLink` in the drawer.
  * If the browser also moved the document, put that scroll back to 0. The section scroll never uses it.
+ * Once the target is in the pane, keyboard focus moves onto it (`tabindex="-1"` when it was not
+ * focusable) with `preventScroll`, so Escape-from-search does not leave focus on `body`.
  *
  * @param { string } href - the unprefixed result href
  * @returns { void }
@@ -76,14 +114,23 @@ export function scrollSearchHit(href: string): void {
   const id = decodeURIComponent(href.slice(hashAt + 1));
   // ⏱️ the first frame
   const started = typeof performance !== 'undefined' ? performance.now() : 0;
+  // 🎯 focus once. Later frames only correct the scroll, so a following Tab is not stolen.
+  let focused = false;
   // 🔁 try until the target is mounted, then keep the pane correct for a short window
   const step = (): void => {
     // 📜 the main pane, never the document
     const scroller = getAbMainScroller();
     // 🎯 the heading
     const target = typeof document !== 'undefined' ? document.getElementById(id) : null;
-    // 📜 both exist: scroll the pane
-    if (scroller && target) scrollToAbSection(id, { container: scroller, updateHash: true });
+    // 📜 both exist: scroll the pane, then put focus on the heading
+    if (scroller && target) {
+      scrollToAbSection(id, { container: scroller, updateHash: true });
+      // 🎯 one focus. `preventScroll` leaves the pane where the scroll just landed.
+      if (!focused) {
+        focusSearchTarget(target);
+        focused = true;
+      }
+    }
     // 🪟 a browser hash jump can move the document; the layout rule wants that at 0
     const doc = typeof document !== 'undefined' ? document.scrollingElement : null;
     // 🪟 only when it is a different node from the pane we just scrolled

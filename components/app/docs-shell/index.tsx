@@ -51,7 +51,8 @@
 // (mobile 📱) and the approved drawer designs:
 //   ⚙️ AbSettingsDrawer (theme + language) · ⬅️ AbNavDrawer (the mobile sidebar, left edge swipe) · 🔎 AbSearchDrawer.
 //   ➡️ AbTocDrawer belongs to the page that has an aside (Home's HomeAside renders it + the right edge swipe ≤ 1179px,
-//      design); the shell only keeps the one-drawer-at-a-time state (`useShellDrawer`) and the tablet `<<` toggle.
+//      design); the shell keeps nav, Settings and the outline in one slot, and search in its own,
+//      so search can sit on top of nav or Settings. The tablet `<<` toggle still uses that slot.
 //   👤 AbSidebar's `profile` = AbSidebarProfileButton at the bottom left (≥ 1180px), which opens its own Settings drawer.
 //   ↩️ Every drawer returns focus to the header logo by itself (components 0.2.1 AB_DRAWER_RETURN_FOCUS): no overrides.
 // Each page puts `<DocsMainBar>` in its AbMainLayout `mainHeader`: the mobile header below 768, the tablet bar 768–1179 📟.
@@ -130,7 +131,7 @@ export type DocsShellProps = Readonly<{
   children: ReactNode; // 📄 the page (AbMainLayout + AbAsideLayout)
 }>;
 
-// 🗄️ which drawer is open (only one at a time, drawer spec "Z-order")
+// 🗄️ nav, Settings and the outline share one slot. Search is a second flag so it can stack on them.
 export type OpenDrawer = '' | 'settings' | 'nav' | 'search' | 'toc';
 
 // 🧠 what the main bar (a page's `mainHeader`) needs from the shell
@@ -354,9 +355,23 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
   const [rail, setRail] = useSidebarRail();
   // 🌗 ONE theme engine for the pill, the mobile icon & Settings
   const theme = useAbThemeMode('light');
-  // 🗄️ the open drawer (one at a time)
-  const [open, setOpen] = useState<OpenDrawer>('');
-  const close = useCallback(() => setOpen(''), []);
+  // 🗄️ nav / Settings / the outline. Search is not stored here, so opening it does not close them.
+  const [drawer, setDrawer] = useState<OpenDrawer>('');
+  // 🔎 search stacks on whatever `drawer` is showing
+  const [searchOpen, setSearchOpen] = useState(false);
+  // 🎛️ `search` raises the search drawer and leaves the slot alone. Anything else replaces the slot.
+  const setOpen = useCallback((next: OpenDrawer) => {
+    // 🥞
+    if (next === 'search') {
+      setSearchOpen(true);
+      return;
+    }
+    // 🗄️ '' closes nav / Settings / the outline. It does not close search.
+    setDrawer(next);
+  }, []);
+  // 🗄️ what the rest of the shell reads. A real slot wins, so the outline stays `toc` while search is up.
+  //    Search alone still counts as open, so an edge swipe does not raise another drawer under it.
+  const open: OpenDrawer = drawer !== '' && drawer !== 'search' ? drawer : searchOpen ? 'search' : '';
   // ⌨️ ONE listener for every page in this shell (Home, docs, the 404). ⌘K on Apple, Ctrl+K elsewhere
   //    (components 0.8.0 is platform-strict: the other modifier does not open search).
   //    `allowInInputs: true` is explicit (hooks 0.1.9): the combo still opens search while a text field
@@ -398,8 +413,8 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
   // 🔘 the two button tabs: Search → the search drawer · Profile → Settings (drawer spec §1) until accounts (P7)
   const tabs = bottomTabs.map((tab): AbNavbarItem => {
     if (tab.kind !== 'button') return tab;
-    if (tab.id === 'search') return { ...tab, onSelect: () => setOpen('search'), expanded: open === 'search' };
-    if (tab.id === 'profile') return { ...tab, onSelect: () => setOpen('settings'), expanded: open === 'settings' };
+    if (tab.id === 'search') return { ...tab, onSelect: () => setOpen('search'), expanded: searchOpen };
+    if (tab.id === 'profile') return { ...tab, onSelect: () => setOpen('settings'), expanded: drawer === 'settings' };
     return tab;
   });
 
@@ -493,8 +508,8 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
 
           {/* ⚙️ Settings: theme + language, the 70% sheet (globe, Profile, the nav drawer's Settings row) */}
           <AbSettingsDrawer
-            open={open === 'settings'}
-            onClose={close}
+            open={drawer === 'settings'}
+            onClose={() => setOpen('')}
             theme={theme.mode as AbSettingsTheme}
             onThemeChange={theme.setMode}
             locales={settingsLocales}
@@ -504,8 +519,8 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
           />
           {/* ⬅️ the mobile sidebar (left edge swipe); "Settings ›" closes it, then raises Settings */}
           <AbNavDrawer
-            open={open === 'nav'}
-            onClose={close}
+            open={drawer === 'nav'}
+            onClose={() => setOpen('')}
             logo={<AbLink href="/" aria-label={labels.brand}><AbLogo wordmark alt="" size={22} /></AbLink>}
             version={labels.version}
             sections={navSections}
@@ -516,8 +531,8 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
           />
           {/* 🔎 search (the Search tab, the tablet / laptop field) */}
           <AbSearchDrawer
-            open={open === 'search'}
-            onClose={close}
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
             search={search}
             suggest={suggest}
             onOpenResult={onOpenResult}
