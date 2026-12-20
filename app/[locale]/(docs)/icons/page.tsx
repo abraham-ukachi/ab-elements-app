@@ -127,9 +127,9 @@ export default async function IconsPage({ params }: IconsPageProps): Promise<Rea
     }, // 📏
     grid: t('grid'), // 🔣
     sort: t('sort'), // 🔤
-    results: t('results'), // 🔢
-    matches: t('matches'), // 🔢
-    emptyTitle: t('emptyTitle'), // 🫥
+    results: t.raw('results') as string, // 🔢 the template; the browser fills {count}
+    matches: t.raw('matches') as string, // 🔢 {count} and {query}
+    emptyTitle: t.raw('emptyTitle') as string, // 🫥 {query} is filled when the filter misses
     emptyHint: t('emptyHint'), // 🫥
     request: t('request'), // 🐙
     selected: t('selected'), // ℹ️
@@ -138,9 +138,9 @@ export default async function IconsPage({ params }: IconsPageProps): Promise<Rea
     copyImport: t('copyImport'), // 📦
     copySvg: t('copySvg'), // 💻
     copied: t('copied'), // ✅
-    select: t('select'), // 🎯 {name}
+    select: t.raw('select') as string, // 🎯 {name}
     none: t('none'), // 🫥
-    countLabel: t('countLabel'), // 🔢
+    countLabel: t.raw('countLabel') as string, // 🔢 {count}
     metaVariant: t('metaVariant'), // 🎚️
     metaWeight: t('metaWeight'), // 📏
     metaFilled: t('metaFilled'), // ⬛

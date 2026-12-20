@@ -1,3 +1,40 @@
+/*
+* @license MIT
+* ~~~~~~~~~~~~
+* ab-elements-app
+* ~~~~~~~~~~~~
+* Copyright (c) 2026 Abraham Ukachi. The abElements Project.
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the 'Software'), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* @project: ab-elements-app
+* @name: Icon browser styles
+* @file: components/app/icon-browser/icon-browser.module.css
+* @type: CSS module
+* @authors: Abraham Ukachi <abrahamukachi@gmail.com>
+*
+* Example usage:
+*   1+|> import styles from './icon-browser.module.css'
+*    -|>
+*/
+
+
 /* 🔣 the icon browser. No transitions. Touch targets stay at least 44px.
    Labels keep the component styles: nothing here sets `label { position }`. */
 
@@ -229,12 +266,16 @@
   cursor: pointer;
 }
 
-.cell:hover {
-  background: light-dark(#fbf3ec, #2c2118);
-  border-color: light-dark(rgb(139 99 64 / 45%), rgb(216 176 133 / 45%));
-}
+/* 🖱️ the tint only where a pointer can hover, so a tap does not leave the cell stuck.
+   Focus, press and the selected tile stay outside this query. */
+@media (hover: hover) {
+  .cell:hover {
+    background: light-dark(#fbf3ec, #2c2118);
+    border-color: light-dark(rgb(139 99 64 / 45%), rgb(216 176 133 / 45%));
+  }
 
-.cell:hover .name { color: var(--ab-color-text, inherit); }
+  .cell:hover .name { color: var(--ab-color-text, inherit); }
+}
 
 .cell:focus-visible {
   outline: 2px solid light-dark(#8b6340, #d8b085);
