@@ -71,13 +71,17 @@ const getSecurityHeaders = async (): Promise<Record<string, string>> => {
 
 
 describe('next.config headers()', () => {
-  it('sends one rule for every path', async () => {
+  it('sends a catch-all rule, then a later /serwist rule', async () => {
     // get the rules
     const rules = await getRules();
 
-    // expect a single catch-all rule ✅
-    expect(rules).toHaveLength(1);
+    // expect the security catch-all, then the Serwist revalidate rule (0.2.41) ✅
+    expect(rules).toHaveLength(2);
     expect(rules[0].source).toBe('/:path*');
+    expect(rules[1].source).toBe('/serwist/:path*');
+    expect(rules[1].headers).toEqual(
+      expect.arrayContaining([{ key: 'Cache-Control', value: 'no-cache' }]),
+    );
   });
 
   it('matches the baseline security headers snapshot', async () => {

@@ -49,6 +49,8 @@ import type { NextConfig } from 'next';
 import { withAbI18n } from 'ab-nextjs-i18n/plugin';
 // import the MDX plugin of `fumadocs-mdx` (compiles `content/docs` into `.source/`, 0.2.24) 📚
 import { createMDX } from 'fumadocs-mdx/next';
+// import the Turbopack Serwist wrapper (marks `esbuild` as a server external, 0.2.41) 🛠️
+import { withSerwist } from '@serwist/turbopack';
 
 
 // `true` under `next dev` (React needs `eval` there to rebuild server error stacks in the browser 🐛)
@@ -135,8 +137,12 @@ const nextConfig: NextConfig = {
   /* Headers */
   // send the security headers with every response (pages, redirects, robots, sitemap, manifest, assets)
   async headers() {
-    // one rule for every path 🔒
-    return [{ source: '/:path*', headers: securityHeaders }];
+    // catch-all first, then a later `/serwist/:path*` rule: the last matching `Cache-Control` wins,
+    // so browsers always revalidate `/serwist/sw.js` (0.2.41) 🛠️
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/serwist/:path*', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+    ];
   },
 };
 
@@ -145,5 +151,5 @@ const nextConfig: NextConfig = {
 const withMDX = createMDX();
 
 
-// export the config, wrapped with the i18n & MDX plugins, as default 🌐📚
-export default withMDX(withAbI18n(nextConfig));
+// export the config, wrapped with Serwist, the i18n & MDX plugins, as default 🛠️🌐📚
+export default withSerwist(withMDX(withAbI18n(nextConfig)));

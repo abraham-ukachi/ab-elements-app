@@ -73,6 +73,10 @@ import { StaticMetadata } from '../metadata';
 import { StaticViewport } from '../viewport';
 // import the locale manifest URL (0.2.40: English keeps `/manifest.webmanifest`) 📱
 import { manifestHref } from '@/lib/pwa-manifest';
+// import the Serwist registration provider (`"use client"` inside the package, 0.2.41) 🛠️
+import { SerwistProvider } from '@serwist/turbopack/react';
+// import the compiled worker URL (`/serwist/sw.js`) 🔗
+import { SERWIST_SW_URL } from '@/lib/serwist';
 
 // import the Splash overlay & its (pre-paint 🚦) gate script
 import Splash, { abSplashGateScript } from '@/components/app/splash';
@@ -166,7 +170,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <body className={interStyles.regular}>
         {/* the Splash overlay (CSS-hidden unless the gate turned it on) */}
         <Splash />
-        <AbI18nProvider config={abI18nConfig}>{children}</AbI18nProvider>
+        {/* 🛠️ register `/serwist/sw.js` after hydration; children stay server-rendered */}
+        <SerwistProvider swUrl={SERWIST_SW_URL}>
+          <AbI18nProvider config={abI18nConfig}>{children}</AbI18nProvider>
+        </SerwistProvider>
       </body>
     </html>
   );

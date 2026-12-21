@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.41](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.40...v0.2.41) (2026-12-21)
+
+* :sparkles: Compile a Serwist service worker with `@serwist/turbopack` 9.6.0 and serve it at `/serwist/sw.js` (`Service-Worker-Allowed: /`)
+* :sparkles: Precache the four locale homes (`/`, `/fr`, `/es`, `/ru`) with the package version as the revision, and register `/serwist/sw.js` from the locale layout
+* :sparkles: Cache `/api/search/*` with StaleWhileRevalidate ahead of Serwist's default `/api/*` NetworkFirst rule, so search stays fast offline and still revalidates after a deploy
+* :wrench: Send `Cache-Control: no-cache` on `/serwist/*` so browsers always revalidate the worker. `skipWaiting` stays false; a later reload prompt can post `SKIP_WAITING`
+* :shield: Scan the built Serwist worker under `.next/` in `pnpm check:no-eval`, together with the client bundle
+* :white_check_mark: Cover the worker headers, registration on `/`, the precache list, the search cache override, and the no-eval scan
+
 ### [0.2.40](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.39...v0.2.40) (2026-12-21)
 
 * :bento: Add 192 and 512 `any` and `maskable` install icons, a 180×180 `apple-touch-icon`, and refreshed Home screenshots (430×932 narrow, 1280×720 wide)

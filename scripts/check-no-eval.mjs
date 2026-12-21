@@ -46,15 +46,18 @@
 // 🛡️ CSP-friendly client bundle (0.2.26 live previews, D45): the browser JavaScript Next.js ships
 //    (`.next/static/**/*.js`) must never call `eval(…)` or `new Function(…)`, so the site keeps working under a
 //    `script-src` WITHOUT 'unsafe-eval' (next.config.ts only adds it in dev). Live previews are compiled MDX, so they
-//    add nothing here. Exits 1 (and lists each hit) on a match, 0 otherwise ✅. `NEXT_DIST=…` to scan another build.
+//    add nothing here. 0.2.41 also scans the built Serwist worker under `.next/` (`sw.js` and `/serwist/` artifacts).
+//    Exits 1 (and lists each hit) on a match, 0 otherwise ✅. `NEXT_DIST=…` to scan another build.
 
 // import the file helpers 📁
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 
+// 📁 the Next.js build output (`NEXT_DIST` overrides)
+const DIST = process.env.NEXT_DIST || '.next';
 // 📁 the client bundle
-const ROOT = join(process.env.NEXT_DIST || '.next', 'static');
+const ROOT = join(DIST, 'static');
 // 🚫 the dynamic-code patterns (a property such as `x.eval` or a word such as `evaluate(` is not a call to eval)
 const PATTERNS = [
   { id: 'eval', re: /(?<![\w$.])eval\s*\(/g },
@@ -79,7 +82,48 @@ async function walk(dir) {
 }
 
 
-// 🔍 scan
+/**
+ * `isSerwistArtifact` 🛠️ - a built Serwist worker file under `.next/`
+ *
+ * Matches `sw.js`, `sw.js.body` (App Router prerender) and other `sw*` worker files under `/serwist/`.
+ * The route handler bundle (`route.js`) stays out: that is server code, not the worker.
+ *
+ * @param { string } path
+ * @param { string } name
+ * @returns { boolean }
+ */
+function isSerwistArtifact(path, name) {
+  // 📄 the compiled worker or its prerender body
+  if (name === 'sw.js' || name === 'sw.js.body' || name.startsWith('sw.js')) return true;
+  // 📁 other worker chunks under a `serwist` folder (`sw.js.map` is not JavaScript we execute)
+  return path.split(/[/\\]/).includes('serwist') && name.startsWith('sw') && (name.endsWith('.js') || name.endsWith('.body'));
+}
+
+
+/**
+ * `walkSerwist` 🛠️ - every Serwist worker artifact under the build output
+ *
+ * @param { string } dir
+ * @returns { Promise<string[]> }
+ */
+async function walkSerwist(dir) {
+  const out = [];
+  let entries;
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await walkSerwist(path))); // 🔁
+    else if (isSerwistArtifact(path, entry.name)) out.push(path); // 🛠️
+  }
+  return out;
+}
+
+
+// 🔍 scan the client bundle
 let files;
 try {
   files = await walk(ROOT);
@@ -87,6 +131,13 @@ try {
   console.error(`❌ no client bundle at ${ROOT}: run \`pnpm build\` first`);
   process.exit(1);
 }
+// 🛠️ 0.2.41: also the built Serwist worker (skip the `static` tree we already walked)
+const serwistFiles = (await walkSerwist(DIST)).filter((file) => !file.startsWith(ROOT));
+if (serwistFiles.length === 0) {
+  console.error(`❌ no Serwist worker artifact under ${DIST}: run \`pnpm build\` first`);
+  process.exit(1);
+}
+files = [...files, ...serwistFiles];
 const hits = [];
 for (const file of files) {
   const js = await readFile(file, 'utf8');
