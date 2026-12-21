@@ -208,4 +208,42 @@ test.describe('security headers', () => {
       expect(body.screenshots[1].label).toBeTruthy();
     }
   });
+
+  test('/serwist/sw.js is JavaScript, allows /, and is never cached 🛠️', async ({ request }) => {
+    // GET the compiled worker
+    const response = await request.get('/serwist/sw.js', { maxRedirects: 0 });
+
+    // expect 200, a JavaScript type, root scope & no-cache ✅
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toMatch(/javascript/);
+    expect(response.headers()['service-worker-allowed']).toBe('/');
+    expect(response.headers()['cache-control']).toContain('no-cache');
+    // expect the baseline security headers on the worker too 🔒
+    expectSecurityHeaders(response);
+  });
+
+  test('the service worker registers on / with no console or page errors 🛠️', async ({ page, context, baseURL }) => {
+    // 🍪 returning visitor: `/` is Home, not the Welcome redirect
+    await context.addCookies([{ name: 'AB_APP_HELLO', value: 'true', url: baseURL! }]);
+    // 🧾 collect console & page errors while the worker registers
+    const errors: string[] = [];
+    page.on('pageerror', (error) => { errors.push(error.message); });
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+
+    // open Home
+    await page.goto('/');
+    // wait until a worker controls the page (or is at least registered & ready)
+    const registration = await page.evaluate(async () => {
+      const ready = await navigator.serviceWorker.ready;
+      return {
+        scope: ready.scope,
+        scriptURL: ready.active?.scriptURL ?? ready.installing?.scriptURL ?? ready.waiting?.scriptURL ?? '',
+      };
+    });
+
+    // expect `/serwist/sw.js` at the site root, with a clean console ✅
+    expect(registration.scriptURL).toContain('/serwist/sw.js');
+    expect(registration.scope).toBe(`${baseURL}/`);
+    expect(errors).toEqual([]);
+  });
 });
