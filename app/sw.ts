@@ -1,0 +1,109 @@
+/* 
+* @license MIT
+* ~~~~~~~~~~~~
+* ab-elements-app
+* ~~~~~~~~~~~~
+* Copyright (c) 2026 Abraham Ukachi. The abElements Project.
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the 'Software'), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* @project: ab-elements-app
+* @name: abElements Service Worker
+* @file: app/sw.ts
+* @type: TypeScript (service worker)
+* @authors: Abraham Ukachi <abrahamukachi@gmail.com>
+*
+* Example usage:
+*   1+|> // compiled by `@serwist/turbopack` and served at `/serwist/sw.js`
+*    -|>
+*
+*/
+
+
+/*
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+* MOTTO: We'll always do more 😜!!!
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+*/
+
+
+/// <reference lib="esnext" />
+/// <reference lib="webworker" />
+
+// 🛠️ 0.2.41: the Serwist worker. `skipWaiting` stays false so a waiting worker does not take over
+//    until the page posts `{ type: 'SKIP_WAITING' }` (the 0.2.43 "A new version is available · Reload"
+//    prompt). Serwist already listens for that message when `skipWaiting` is false.
+//    `/api/search/*` uses StaleWhileRevalidate BEFORE `defaultCache` (whose `/api/*` rule is NetworkFirst),
+//    so search stays fast & offline while a deploy still revalidates the snapshot.
+
+// import the Next.js default runtime cache from `@serwist/turbopack` 📦
+import { defaultCache } from '@serwist/turbopack/worker';
+// import the Serwist runtime, the search strategy & the cache types 🛠️
+import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
+import { ExpirationPlugin, Serwist, StaleWhileRevalidate } from 'serwist';
+
+
+// 📌 Serwist replaces `self.__SW_MANIFEST` with the precache list at compile time
+declare global {
+  interface WorkerGlobalScope extends SerwistGlobalConfig {
+    __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
+  }
+}
+
+// 👷 the worker global (this file is not a window script)
+declare const self: ServiceWorkerGlobalScope;
+
+
+// 🔎 `/api/search/<locale>` and `/api/search/icons` — StaleWhileRevalidate so a visit serves the
+//    cached snapshot immediately and refreshes it in the background. A new deploy is never pinned
+//    the way CacheFirst would pin it, and a slow network still falls back to the last snapshot.
+const searchCaching = {
+  matcher: ({ sameOrigin, url }: { sameOrigin: boolean; url: URL }): boolean =>
+    sameOrigin && url.pathname.startsWith('/api/search/'),
+  method: 'GET' as const,
+  handler: new StaleWhileRevalidate({
+    cacheName: 'ab-search',
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 16,
+        maxAgeSeconds: 24 * 60 * 60,
+        maxAgeFrom: 'last-used',
+      }),
+    ],
+  }),
+};
+
+
+// 🛠️ the worker: search first, then Serwist's Next.js defaults
+const serwist = new Serwist({
+  /* Precache */
+  precacheEntries: self.__SW_MANIFEST,
+  /* Updates */
+  // ⏸️ wait: 0.2.43 will post SKIP_WAITING from the reload prompt
+  skipWaiting: false,
+  // 📌 take control of open pages once this worker activates
+  clientsClaim: true,
+  // 🚀 preload navigations while the worker boots
+  navigationPreload: true,
+  /* Runtime */
+  runtimeCaching: [searchCaching, ...defaultCache],
+});
+
+// 🎧 install, activate, fetch, message (including SKIP_WAITING)
+serwist.addEventListeners();
