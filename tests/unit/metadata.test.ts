@@ -74,4 +74,17 @@ describe('app/metadata', () => {
     // expect `NEXT_PUBLIC_APP_URL` or the production URL ✅
     expect(APP_URL).toBe(process.env.NEXT_PUBLIC_APP_URL || 'https://ab-elements.vercel.app');
   });
+
+  it('declares the iOS home-screen app and the 180×180 apple-touch-icon 🍎', () => {
+    // 📱 standalone on iOS, titled abElements, default status bar
+    expect(StaticMetadata.appleWebApp).toEqual({
+      capable: true,
+      title: 'abElements',
+      statusBarStyle: 'default',
+    });
+    // 🍎 one 180×180 touch icon at the site root
+    expect(StaticMetadata.icons).toMatchObject({
+      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    });
+  });
 });

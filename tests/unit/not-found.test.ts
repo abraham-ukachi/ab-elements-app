@@ -146,6 +146,7 @@ describe('404: both entry points render inside the shell 🧭', () => {
     expect(global).toContain(`'x-next-intl-locale'`); // 📨 next-intl's header
     expect(global).toContain('setAbRequestLocale(locale)'); // 📌 no root params here
     expect(global).toMatch(/<html lang=\{locale\}/); // ♿ the right language, server-rendered
+    expect(global).toContain('manifest: manifestHref(locale)'); // 📱 0.2.40 locale manifest
     // 🚫 only our 4 locales match `[locale]`, so `/foo.bar` is unmatched too (not a blank 404 or a 500)
     expect(read('app/[locale]/layout.tsx')).toContain('export const dynamicParams = false;');
     // 🕳️ no catch-all (Next 16.3 serves an empty shell for a `notFound()` in a matched route, vercel/next.js#99793)

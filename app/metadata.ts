@@ -84,6 +84,7 @@ export const StaticMetadata: Metadata = {
  
   /* Apple Web App - ...add to homescreen for Safari on iOS */
   appleWebApp: {
+    capable: true,
     title: 'abElements',
     statusBarStyle: 'default',
   },
@@ -116,12 +117,9 @@ export const StaticMetadata: Metadata = {
     ],
 
     shortcut: [ IMAGES_DIR + '/shortcut-icon.png' ],
+    // 🍎 iOS Home Screen uses this 180×180 file (`public/apple-touch-icon.png`)
     apple: [
-      { url: MANIFEST_DIR + '/squircle' + '/icon-48x48.png' },
-      { url: MANIFEST_DIR + '/squircle' + '/icon-72x72.png', sizes: '72x72', type: 'image/png' },
-      { url: MANIFEST_DIR + '/squircle' + '/icon-96x96.png', sizes: '96x96', type: 'image/png' },
-      { url: MANIFEST_DIR + '/squircle' + '/icon-144x144.png', sizes: '144x144', type: 'image/png' },
-      { url: MANIFEST_DIR + '/squircle' + '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
     ]
   },
 

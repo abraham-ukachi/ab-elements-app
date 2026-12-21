@@ -76,6 +76,10 @@ const ROUTES: readonly { path: string; status: number; contentType: RegExp }[] =
   { path: '/robots.txt', status: 200, contentType: /text\/plain/ },
   { path: '/sitemap.xml', status: 200, contentType: /application\/xml/ },
   { path: '/manifest.webmanifest', status: 200, contentType: /application\/manifest\+json/ },
+  { path: '/manifests/fr/manifest.webmanifest', status: 200, contentType: /application\/manifest\+json/ },
+  { path: '/manifests/es/manifest.webmanifest', status: 200, contentType: /application\/manifest\+json/ },
+  { path: '/manifests/ru/manifest.webmanifest', status: 200, contentType: /application\/manifest\+json/ },
+  { path: '/apple-touch-icon.png', status: 200, contentType: /image\/png/ },
 ];
 
 
@@ -139,6 +143,69 @@ test.describe('security headers', () => {
       }
       // expect no locale cookie on a plain visit 🍪
       expect(response.headers()['set-cookie'] ?? '').not.toContain('NEXT_LOCALE=');
+    }
+  });
+
+  test('each locale page links its own web app manifest 📱', async ({ page, context, baseURL }) => {
+    // 🍪 returning visitor: `/` is Home, not the Welcome redirect
+    await context.addCookies([{ name: 'AB_APP_HELLO', value: 'true', url: baseURL! }]);
+    // 🇬🇧 English keeps the root manifest; the others use the dotted locale route
+    const expected: Record<string, string> = {
+      '/': '/manifest.webmanifest',
+      '/fr': '/manifests/fr/manifest.webmanifest',
+      '/es': '/manifests/es/manifest.webmanifest',
+      '/ru': '/manifests/ru/manifest.webmanifest',
+    };
+
+    // check every locale home 🔁
+    for (const [path, href] of Object.entries(expected)) {
+      // open the page
+      await page.goto(path);
+      // expect exactly one manifest link with the locale href ✅
+      await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', href);
+    }
+  });
+
+  test('the four locale manifests share one id and ship the 0.2.40 install fields 📱', async ({ request }) => {
+    // 🌍 path → locale
+    const manifests: Record<string, { locale: string; start_url: string; home: string }> = {
+      '/manifest.webmanifest': { locale: 'en', start_url: '/?homescreen=1', home: '/' },
+      '/manifests/fr/manifest.webmanifest': { locale: 'fr', start_url: '/fr?homescreen=1', home: '/fr' },
+      '/manifests/es/manifest.webmanifest': { locale: 'es', start_url: '/es?homescreen=1', home: '/es' },
+      '/manifests/ru/manifest.webmanifest': { locale: 'ru', start_url: '/ru?homescreen=1', home: '/ru' },
+    };
+
+    // check every locale manifest 🔁
+    for (const [path, expected] of Object.entries(manifests)) {
+      // GET the manifest
+      const response = await request.get(path);
+      const body = await response.json();
+
+      // expect the shared id, locale start URL, light colours, icons, shortcuts & screenshots ✅
+      expect(response.headers()['content-type']).toMatch(/application\/manifest\+json/);
+      expect(body.id).toBe('/?homescreen=1');
+      expect(body.lang).toBe(expected.locale);
+      expect(body.start_url).toBe(expected.start_url);
+      expect(body.theme_color).toBe('#FFF8F5');
+      expect(body.background_color).toBe('#FFF8F5');
+      expect(body.icons).toEqual(expect.arrayContaining([
+        expect.objectContaining({ sizes: '192x192', purpose: 'any' }),
+        expect.objectContaining({ sizes: '512x512', purpose: 'any' }),
+        expect.objectContaining({ sizes: '192x192', purpose: 'maskable' }),
+        expect.objectContaining({ sizes: '512x512', purpose: 'maskable' }),
+      ]));
+      expect(body.shortcuts?.map((shortcut: { url: string }) => shortcut.url)).toEqual([
+        expected.home,
+        `${expected.home === '/' ? '' : expected.home}/docs`,
+        `${expected.home === '/' ? '' : expected.home}/icons`,
+        `${expected.home === '/' ? '' : expected.home}/changelog`,
+      ]);
+      expect(body.screenshots).toEqual(expect.arrayContaining([
+        expect.objectContaining({ form_factor: 'narrow', type: 'image/png' }),
+        expect.objectContaining({ form_factor: 'wide', type: 'image/png' }),
+      ]));
+      expect(body.screenshots[0].label).toBeTruthy();
+      expect(body.screenshots[1].label).toBeTruthy();
     }
   });
 });

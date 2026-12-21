@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.40](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.39...v0.2.40) (2026-12-21)
+
+* :bento: Add 192 and 512 `any` and `maskable` install icons, a 180×180 `apple-touch-icon`, and refreshed Home screenshots (430×932 narrow, 1280×720 wide)
+* :sparkles: Serve a web app manifest per locale: English stays at `/manifest.webmanifest`, and `fr`, `es` and `ru` use `/manifests/<locale>/manifest.webmanifest`. Every locale shares `id` `/?homescreen=1`, starts at that locale's home, and uses the light install colours `#FFF8F5`
+* :sparkles: Point iOS at the 180×180 apple touch icon and mark the app as a capable home-screen web app
+* :white_check_mark: Cover the shared manifest builder, the four locale manifests, shortcuts, screenshots, and the apple touch icon
+
 ### [0.2.39](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.38...v0.2.39) (2026-12-17)
 
 * :wheelchair: Move keyboard focus onto a `#hash` search result after the main pane scrolls to it. A heading that cannot take focus gets `tabindex="-1"`, and `focus({ preventScroll: true })` leaves the scroll where it landed
