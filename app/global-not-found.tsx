@@ -86,6 +86,8 @@ import NotFoundView from '@/components/app/not-found';
 // import abElements' root static metadata & viewport (manifest, icons, colors) 📱
 import { StaticMetadata } from './metadata';
 import { StaticViewport } from './viewport';
+// import the locale manifest URL (0.2.40) 📱
+import { manifestHref } from '@/lib/pwa-manifest';
 
 // import the global styles 🎨
 import './globals.css';
@@ -127,6 +129,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('description'),
     /* Robots */
     robots: { index: false, follow: true },
+    /* Web App Manifest - same locale URL as the locale layout 📱 */
+    manifest: manifestHref(locale),
   };
 }
 

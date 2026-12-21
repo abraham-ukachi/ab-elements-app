@@ -71,6 +71,8 @@ import abI18nConfig from '@/i18n/config';
 // import abElements' root static metadata & viewport
 import { StaticMetadata } from '../metadata';
 import { StaticViewport } from '../viewport';
+// import the locale manifest URL (0.2.40: English keeps `/manifest.webmanifest`) 📱
+import { manifestHref } from '@/lib/pwa-manifest';
 
 // import the Splash overlay & its (pre-paint 🚦) gate script
 import Splash, { abSplashGateScript } from '@/components/app/splash';
@@ -108,6 +110,8 @@ export async function generateMetadata({ params }: Pick<LocaleLayoutProps, 'para
     },
     /* App Description */
     description: t('description'),
+    /* Web App Manifest - English at the root, the others at `/manifests/<locale>/…` 📱 */
+    manifest: manifestHref(locale),
   };
 }
 
