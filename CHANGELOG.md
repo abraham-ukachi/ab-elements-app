@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.42](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.41...v0.2.42) (2026-12-24)
+
+* :sparkles: Add static offline pages at `/offline`, `/fr/offline`, `/es/offline` and `/ru/offline`, and precache them with the package revision
+* :sparkles: Fall back a failed offline navigation to the matching locale page (`/fr/...` → `/fr/offline`, `/es/...` → `/es/offline`, `/ru/...` → `/ru/offline`, otherwise `/offline`)
+* :sparkles: Keep Ctrl+K working offline from the warmed `/api/search/*` StaleWhileRevalidate cache, and show the localized offline panel when that snapshot was never saved
+* :arrow_up: Use ab-nextjs-hooks 0.2.0 (`useAbOnline`) so the offline page can reload when the connection returns. `ab-nextjs-components` stays `^0.8.6`. Both packages are past pnpm's 24h release-age window, so there is no D33 pin
+* :white_check_mark: Cover fallback matching, Offline messages, `/offline` in every locale, zero overflow at 390px, offline navigation fallback, and offline Ctrl+K
+
 ### [0.2.41](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.40...v0.2.41) (2026-12-21)
 
 * :sparkles: Compile a Serwist service worker with `@serwist/turbopack` 9.6.0 and serve it at `/serwist/sw.js` (`Service-Worker-Allowed: /`)
