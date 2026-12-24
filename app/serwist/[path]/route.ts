@@ -53,7 +53,7 @@ import { createSerwistRoute } from '@serwist/turbopack';
 import { additionalPrecacheEntries } from '@/lib/serwist';
 
 
-// 📦 compile `app/sw.ts` with native esbuild and precache `/`, `/fr`, `/es`, `/ru`
+// 📦 compile `app/sw.ts` with native esbuild and precache homes plus the four offline pages
 export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } = createSerwistRoute({
   swSrc: 'app/sw.ts',
   useNativeEsbuild: true,

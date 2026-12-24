@@ -74,6 +74,16 @@
     "reportLink": "Informar de un enlace roto",
     "openIssue": "Abrir una incidencia en GitHub"
   },
+  "Offline": {
+    "title": "Sin conexión",
+    "lede": "Esta página aún no está guardada. La documentación y la búsqueda en caché siguen funcionando sin conexión.",
+    "tryAgain": "Reintentar",
+    "backHome": "Volver al inicio",
+    "shortcuts": "Páginas en caché",
+    "home": "Inicio",
+    "quickStart": "Inicio rápido",
+    "icons": "Iconos"
+  },
   "Welcome": {
     "meta": {
       "title": "Te damos la bienvenida · abElements"
@@ -473,7 +483,15 @@
     "filled": "Relleno",
     "weight": "Grosor",
     "weightHint": "Solo contorno",
-    "weights": { "100": "Fino", "200": "Extrafino", "300": "Ligero", "400": "Normal", "500": "Medio", "600": "Seminegrita", "700": "Negrita" },
+    "weights": {
+      "100": "Fino",
+      "200": "Extrafino",
+      "300": "Ligero",
+      "400": "Normal",
+      "500": "Medio",
+      "600": "Seminegrita",
+      "700": "Negrita"
+    },
     "grid": "Cuadrícula de iconos",
     "sort": "A–Z",
     "results": "{count} iconos",

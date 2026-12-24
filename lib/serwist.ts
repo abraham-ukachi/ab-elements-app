@@ -27,10 +27,10 @@
 * @name: abElements Serwist Constants
 * @file: lib/serwist.ts
 * @type: TypeScript
-* @authors: Abraham Ukachi <abrahamukachi@gmail.com>
+ * @authors: Abraham Ukachi <abrahamukachi@gmail.com>
 *
 * Example usage:
-*   1+|> additionalPrecacheEntries() // → [{ url: '/', revision: '0.2.41' }, …]
+*   1+|> additionalPrecacheEntries() // → [{ url: '/', revision: '0.2.42' }, …]
 *    -|> SERWIST_SW_URL              // → `/serwist/sw.js`
 *
 */
@@ -45,9 +45,12 @@
 
 // 🛠️ 0.2.41: shared Serwist constants for the route handler, the locale layout and the unit tests.
 //    The worker itself lives in `app/sw.ts` (compiled by `@serwist/turbopack` at `/serwist/sw.js`).
+//    0.2.42 also precaches the four offline pages and the search snapshots.
 
 // import the app version so a release invalidates the precached locale homes 🔖
 import packageJson from '@/package.json';
+// import the offline pages this release precaches 📴
+import { SERWIST_OFFLINE_PATHS } from '@/lib/offline';
 
 
 // 🔗 the URL `SerwistProvider` registers (`Service-Worker-Allowed: /` lets it control the whole site)
@@ -66,7 +69,7 @@ export const SERWIST_HOME_PATHS = ['/', '/fr', '/es', '/ru'] as const;
  * @returns { string }
  */
 export function serwistPrecacheRevision(): string {
-  // 🔖 e.g. `0.2.41`
+  // 🔖 e.g. `0.2.42`
   return packageJson.version;
 }
 
@@ -76,12 +79,14 @@ export function serwistPrecacheRevision(): string {
  *
  * Precache `/`, `/fr`, `/es` and `/ru` with the package revision. Serwist already precaches the
  * hashed `/_next/static` assets; these HTML shells make the locale homes available offline.
+ * 0.2.42 also precaches the four offline fallbacks. Search snapshots stay on the
+ * `ab-search` StaleWhileRevalidate cache (warmed on idle) so install stays small.
  *
  * @returns { { url: string; revision: string }[] }
  */
 export function additionalPrecacheEntries(): { url: string; revision: string }[] {
-  // 🔖 one revision for every home of this release
+  // 🔖 one revision for every extra URL of this release
   const revision = serwistPrecacheRevision();
-  // 🌍 one entry per locale home
-  return SERWIST_HOME_PATHS.map((url) => ({ url, revision }));
+  // 🌍 homes, then 📴 offline pages
+  return [...SERWIST_HOME_PATHS, ...SERWIST_OFFLINE_PATHS].map((url) => ({ url, revision }));
 }
