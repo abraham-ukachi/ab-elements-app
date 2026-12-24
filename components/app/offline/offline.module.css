@@ -48,7 +48,7 @@
    Hover only under `(hover: hover)`; focus rings stay 2px. FR / RU wrap at 390px. */
 
 
-/* 🧱 full-viewport canvas: light #FFF8F5 · dark #19120C (main #1D150F) */
+/* 🧱 full-viewport canvas: light #FFF8F5 · dark #19120C */
 .page {
   box-sizing: border-box; /* 📏 */
   min-height: 100dvh; /* 📐 fill the screen */
@@ -78,7 +78,7 @@
   flex-direction: column; /* 📐 */
   align-items: center; /* 🎯 */
   text-align: center; /* 🎯 */
-  background: #FFF8F5; /* ☀️ */
+  background: transparent; /* 🪟 seamless with the viewport in light and dark */
 }
 
 /* 💻 desktop padding */
@@ -86,12 +86,6 @@
   .column {
     padding: 56px 24px; /* 💻 spec */
   }
-}
-
-/* 🌙 dark main surface #1D150F */
-:global(html.dark) .column,
-:global(html[data-theme="dark"]) .column {
-  background: #1D150F; /* 🌙 */
 }
 
 /* ☁️ 64×64 badge, 18px radius */
