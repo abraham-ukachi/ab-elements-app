@@ -67,6 +67,10 @@ export const AB_PACKAGE_SYMBOLS = {
     'useAbLocalStorage', // 📦
     'useAbMedia', // 📦
     'useAbClipboard', // 📦
+    'useAbOnline', // 📶 hooks 0.2.0
+    'useAbToastQueue', // 🍞 hooks 0.2.0
+    'AbToastAction', // 🍞 hooks 0.2.0
+    'AbToastOptions', // 🍞 hooks 0.2.0
     'useAbReducedMotion', // 📦
     'useAbScrollSpy', // 📦
     'useAbHotkey', // 📦

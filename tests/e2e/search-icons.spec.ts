@@ -101,7 +101,8 @@ for (const width of WIDTHS) {
     // 🏷️ group name shows up in the Playwright report
     test.describe(`search glyphs ${width} ${theme}`, () => {
       // 📐 this group's viewport and color scheme
-      test.use({ viewport: { width, height: width === 390 ? 844 : 800 }, colorScheme: theme });
+      // 🚫 block the worker so the offline panel test is an uncached miss
+      test.use({ viewport: { width, height: width === 390 ? 844 : 800 }, colorScheme: theme, serviceWorkers: 'block' });
 
       // 📴 the offline panel paints the wifi_off SVG, not a font ligature
       test('offline panel renders the wifi_off SVG', async ({ page }) => {
@@ -109,10 +110,10 @@ for (const width of WIDTHS) {
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
         // 🔌 the page itself must load, so only the browser's onLine flag is false
         await page.addInitScript(() => {
-          // 📴 AbSearchDrawer reads navigator.onLine before it fetches
+          // 📴 0.2.42 still fetches; a miss while offline paints this panel
           Object.defineProperty(Navigator.prototype, 'onLine', { configurable: true, get: () => false });
         });
-        // 🚫 the search snapshot never arrives, even if a later retry ignores onLine
+        // 🚫 the search snapshot never arrives
         await page.route('**/api/search/**', (route) => route.abort('internetdisconnected'));
         // 🚪 Home, splash already dismissed
         await openPage(page, '/');

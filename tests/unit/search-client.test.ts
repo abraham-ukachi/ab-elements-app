@@ -223,19 +223,25 @@ describe('search client 🔎', () => {
     expect(calls).toBe(1);
   });
 
-  it('rejects offline before the first fetch and does not cache that rejection 📴', async () => {
+  it('still fetches offline so a cached snapshot can answer, and does not cache a miss 📴', async () => {
     // 🌐 the browser says there is no network
     vi.stubGlobal('navigator', { onLine: false });
-    // 🔢 a fetch would be a bug
-    const fetchMock = vi.fn();
+    // 📦 a service-worker cache hit still returns the snapshot
+    const file = snapshotFile('en');
+    vi.stubGlobal('fetch', async () => Response.json(file));
+    // 🔎 cached search works offline
+    const hits = await querySearchHits('en', 'layout');
+    expect(hits.length).toBeGreaterThan(0);
+    resetSearchClient();
+    // 📴 a miss while offline is the calm offline error, not a raw fetch failure
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
     vi.stubGlobal('fetch', fetchMock);
-    // 📴 the drawer's name
     await expect(loadSearchIndex('en')).rejects.toMatchObject({ name: 'AbSearchOfflineError' });
-    // 🚫 nothing was requested
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalled();
     // 🔁 a second try still rejects (the failure was not stored as an empty index)
     await expect(loadSearchIndex('en')).rejects.toMatchObject({ name: 'AbSearchOfflineError' });
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('does not cache a failed response as an empty success 🛑', async () => {

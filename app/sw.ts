@@ -51,12 +51,16 @@
 //    prompt). Serwist already listens for that message when `skipWaiting` is false.
 //    `/api/search/*` uses StaleWhileRevalidate BEFORE `defaultCache` (whose `/api/*` rule is NetworkFirst),
 //    so search stays fast & offline while a deploy still revalidates the snapshot.
+//    0.2.42: a failed document navigation falls back to the matching locale offline page
+//    (`/fr/...` → `/fr/offline`, `/es/...` → `/es/offline`, `/ru/...` → `/ru/offline`, else `/offline`).
 
 // import the Next.js default runtime cache from `@serwist/turbopack` 📦
 import { defaultCache } from '@serwist/turbopack/worker';
 // import the Serwist runtime, the search strategy & the cache types 🛠️
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
 import { ExpirationPlugin, Serwist, StaleWhileRevalidate } from 'serwist';
+// import the locale fallback matcher (relative: the worker compile has no `@/` alias) 📴
+import { isDocumentNavigation, localeFromPathname } from '../lib/offline';
 
 
 // 📌 Serwist replaces `self.__SW_MANIFEST` with the precache list at compile time
@@ -90,6 +94,20 @@ const searchCaching = {
 };
 
 
+// 📴 document navigations only (RSC / fetch stay on their own strategies)
+function documentFallback(locale: 'en' | 'fr' | 'es' | 'ru') {
+  // 🎯 match this locale's paths
+  return ({ request }: { request: Request }): boolean => {
+    // ⏭️ not a page navigation
+    if (!isDocumentNavigation(request)) return false;
+    // 🌍 the path of the failed request
+    const pathname = new URL(request.url).pathname;
+    // ✅ this locale
+    return localeFromPathname(pathname) === locale;
+  };
+}
+
+
 // 🛠️ the worker: search first, then Serwist's Next.js defaults
 const serwist = new Serwist({
   /* Precache */
@@ -103,6 +121,16 @@ const serwist = new Serwist({
   navigationPreload: true,
   /* Runtime */
   runtimeCaching: [searchCaching, ...defaultCache],
+  /* Offline navigations */
+  // 📴 more specific locales first; English is the default
+  fallbacks: {
+    entries: [
+      { url: '/fr/offline', matcher: documentFallback('fr') },
+      { url: '/es/offline', matcher: documentFallback('es') },
+      { url: '/ru/offline', matcher: documentFallback('ru') },
+      { url: '/offline', matcher: documentFallback('en') },
+    ],
+  },
 });
 
 // 🎧 install, activate, fetch, message (including SKIP_WAITING)

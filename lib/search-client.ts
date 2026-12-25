@@ -47,11 +47,15 @@
 //    This module does not import that JSON, and it does not read the disk: a dynamic import loads
 //    zbsearch on the first open, so the engine stays out of the first-load JS for `/` and `/docs/*`.
 //    One in-flight fetch per locale. A failure is never stored, so a retry can succeed.
-//    Offline before that first fetch rejects with the name `AbSearchOfflineError` (the drawer's check),
-//    which the drawer shows as the offline panel, not as "No results" 📴.
+//    0.2.42: the fetch still runs while offline so the Serwist `ab-search` cache (and the
+//    precached `/api/search/<locale>` snapshot) can answer. A miss then rejects with
+//    `AbSearchOfflineError` (the drawer's check), which the drawer shows as the offline
+//    panel, not as "No results" 📴.
 
 // import the drawer row types (type only: this file does not pull the drawer into a server graph) 🔎
 import type { AbSearchDrawerGroup, AbSearchDrawerItem } from 'ab-nextjs-components/ab-search-drawer';
+// import the one-shot online check from hooks 0.2.0 (same `navigator.onLine` as `useAbOnline`) 📶
+import { isAbOnlineNow } from 'ab-nextjs-hooks/useAbOnline';
 // import the snapshot type (erased: the engine stays a dynamic import) 📦
 import type { RawData } from 'zbsearch';
 // import the package icon map and the display names (no SVG payloads) 🔣
@@ -131,8 +135,8 @@ function offlineError(): Error {
  * @returns { boolean }
  */
 function isOfflineNow(): boolean {
-  // 🌐 only a browser can say so (Vitest's node has no navigator unless a test sets one)
-  return typeof navigator !== 'undefined' && navigator.onLine === false;
+  // 📶 hooks 0.2.0: missing navigator counts as online (Vitest / SSR), matching `useAbOnline`
+  return !isAbOnlineNow(true);
 }
 
 
@@ -171,16 +175,16 @@ function asHit(doc: unknown): SearchHit | null {
 /**
  * `readSnapshotFile` - fetch `/api/search/<locale>` and open it 🔎
  *
- * Throws (and therefore does not cache) when the browser is offline, the response is not OK,
- * or the JSON is not a snapshot. The engine import happens here, on the first real load.
+ * Throws (and therefore does not cache) when the response is not OK or the JSON is not a
+ * snapshot. Offline still fetches: the service worker may serve a cached snapshot. A miss
+ * while offline becomes `AbSearchOfflineError`. The engine import happens here, on the first real load.
  *
  * @param { SearchLocale } locale
  * @returns { Promise<CachedIndex> }
  */
 async function readSnapshotFile(locale: SearchLocale): Promise<CachedIndex> {
-  // 📴 no network: do not fetch, and do not cache an empty list
-  if (isOfflineNow()) throw offlineError();
   // 🌐 same origin only (`connect-src 'self'`). A relative URL cannot add a host.
+  //    Offline still fetches so a precached / SWR snapshot can answer Ctrl+K.
   let response: Response;
   try {
     // 📦 the static JSON for this locale
@@ -191,6 +195,8 @@ async function readSnapshotFile(locale: SearchLocale): Promise<CachedIndex> {
     // 🛑 any other failure stays a failure (the drawer shows the error panel)
     throw error;
   }
+  // 📴 a non-OK body while offline is still the calm offline panel, not a raw status
+  if (!response.ok && isOfflineNow()) throw offlineError();
   // 🛑 404 / 500 is not an empty index
   if (!response.ok) throw new Error(`search: /api/search/${locale} returned ${response.status}`);
   // 📦 the file

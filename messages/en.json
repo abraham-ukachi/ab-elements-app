@@ -74,6 +74,16 @@
     "reportLink": "Report a broken link",
     "openIssue": "Open an issue on GitHub"
   },
+  "Offline": {
+    "title": "You're offline",
+    "lede": "This page isn't saved yet. Cached docs and search still work while you're offline.",
+    "tryAgain": "Try again",
+    "backHome": "Back to Home",
+    "shortcuts": "Cached pages",
+    "home": "Home",
+    "quickStart": "Quick start",
+    "icons": "Icons"
+  },
   "Welcome": {
     "meta": {
       "title": "Welcome · abElements"
@@ -473,7 +483,15 @@
     "filled": "Filled",
     "weight": "Weight",
     "weightHint": "Outlined only",
-    "weights": { "100": "Thin", "200": "ExtraLight", "300": "Light", "400": "Regular", "500": "Medium", "600": "SemiBold", "700": "Bold" },
+    "weights": {
+      "100": "Thin",
+      "200": "ExtraLight",
+      "300": "Light",
+      "400": "Regular",
+      "500": "Medium",
+      "600": "SemiBold",
+      "700": "Bold"
+    },
     "grid": "Icon grid",
     "sort": "A–Z",
     "results": "{count} icons",

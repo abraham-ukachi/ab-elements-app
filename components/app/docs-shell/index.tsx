@@ -92,6 +92,8 @@ import brightness_auto from 'ab-nextjs-icons/ab-icons/icons/brightness_auto';
 import { useAbThemeMode } from 'ab-nextjs-hooks/useAbTheme';
 // import the one search shortcut (hooks 0.1.9): ⌘K on Apple, Ctrl+K elsewhere ⌨️
 import { useAbHotkey } from 'ab-nextjs-hooks/useAbHotkey';
+// import the live online / offline flag (hooks 0.2.0) so search re-warms on reconnect 📶
+import { useAbOnline } from 'ab-nextjs-hooks/useAbOnline';
 // import the client translations & the localized pathname helper from `ab-nextjs-i18n` 🌐
 import { useAbTranslations } from 'ab-nextjs-i18n';
 import { localizeAbPathname } from 'ab-nextjs-i18n/config';
@@ -378,10 +380,18 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
   //    is focused. The bar fields and the 404 field pass `hotkey={false}`, so this call is the only handler.
   //    A bare key is not bound.
   useAbHotkey(DOCS_SEARCH_HOTKEY, () => setOpen('search'), docsSearchHotkeyOptions);
-  // 🔥 warm the locale snapshot on idle, so the first keystroke often finds it already cached
+  // 📶 live connection: coming back online re-warms the snapshots Ctrl+K needs
+  const online = useAbOnline();
+  // 🔥 warm the locale snapshot + the icons file on idle, so the first keystroke often finds them cached
   useEffect(() => {
-    // 🔥 the fetch (a failure is not cached; the drawer shows it on the next query)
-    const warm = () => warmSearchIndex(locale);
+    // 🔥 the fetches (a failure is not cached; the drawer shows it on the next query)
+    const warm = () => {
+      warmSearchIndex(locale); // 🔎 docs
+      // 🔣 icons stay in their own chunk (same split as the first search)
+      void import('@/lib/icons-search').then(({ loadIconsIndex }) => loadIconsIndex()).catch(() => {
+        // 🧯 a miss is reported when the drawer opens
+      });
+    };
     // 💤 idle when the browser offers it, else a short timeout
     if (typeof requestIdleCallback === 'function') {
       const id = requestIdleCallback(warm); // 💤
@@ -391,7 +401,7 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
     const id = setTimeout(warm, 300);
     // 🧹
     return () => clearTimeout(id);
-  }, [locale]);
+  }, [locale, online]);
   // 🌐 the drawer strings
   const t = useAbTranslations('Shell');
   // 🧭 locale switch = same page, other locale (a plain router: the path is already prefixed)

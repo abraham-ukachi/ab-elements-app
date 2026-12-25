@@ -62,6 +62,8 @@ import {
   additionalPrecacheEntries,
   serwistPrecacheRevision,
 } from '@/lib/serwist';
+// import the offline + search precache paths 📴
+import { SERWIST_OFFLINE_PATHS, SERWIST_SEARCH_PATHS } from '@/lib/offline';
 // import the app version so the precache revision stays tied to the release 🔖
 import packageJson from '@/package.json';
 
@@ -82,8 +84,24 @@ describe('lib/serwist 🛠️', () => {
     // 🔖 a new package version invalidates the precached HTML
     expect(serwistPrecacheRevision()).toBe(packageJson.version);
     expect(additionalPrecacheEntries()).toEqual(
-      SERWIST_HOME_PATHS.map((url) => ({ url, revision: packageJson.version })),
+      [...SERWIST_HOME_PATHS, ...SERWIST_OFFLINE_PATHS].map((url) => ({
+        url,
+        revision: packageJson.version,
+      })),
     );
+  });
+
+  it('precaches the four offline pages and lists the search snapshots Ctrl+K warms', () => {
+    // 📴 locale fallbacks
+    expect([...SERWIST_OFFLINE_PATHS]).toEqual(['/offline', '/fr/offline', '/es/offline', '/ru/offline']);
+    // 🔎 Ctrl+K indexes (warmed at runtime, not installed into the precache)
+    expect([...SERWIST_SEARCH_PATHS]).toEqual([
+      '/api/search/en',
+      '/api/search/fr',
+      '/api/search/es',
+      '/api/search/ru',
+      '/api/search/icons',
+    ]);
   });
 });
 
@@ -112,6 +130,18 @@ describe('Serwist route & worker ⚙️', () => {
     expect(sw).toContain('StaleWhileRevalidate');
     expect(sw).toContain("from 'serwist'");
     expect(sw).toContain("from '@serwist/turbopack/worker'");
+  });
+
+  it('falls back to the matching locale offline page for document navigations', () => {
+    // 👷 the worker source
+    const sw = read('app/sw.ts');
+    expect(sw).toContain('fallbacks');
+    expect(sw).toContain("url: '/fr/offline'");
+    expect(sw).toContain("url: '/es/offline'");
+    expect(sw).toContain("url: '/ru/offline'");
+    expect(sw).toContain("url: '/offline'");
+    expect(sw).toContain('localeFromPathname');
+    expect(sw).toContain('isDocumentNavigation');
   });
 
   it('waits for SKIP_WAITING, claims clients and enables navigation preload', () => {

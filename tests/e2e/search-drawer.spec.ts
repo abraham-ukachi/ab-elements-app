@@ -268,13 +268,19 @@ test.describe('search drawer samples 🧪', () => {
     await expect(drawer.getByRole('option').first()).toBeVisible();
   });
 
+});
+
+
+test.describe('search drawer offline miss 📴', () => {
+  // 🚫 no worker: this case is the uncached miss, not the 0.2.42 cached Ctrl+K path
+  test.use({ serviceWorkers: 'block' });
+
   test('an offline abort is not shown as No results 📴', async ({ page }) => {
     test.setTimeout(45_000); // ⏱️
-    // 📴 the client checks `navigator.onLine` before the fetch
+    // 📴 the browser reports offline and the snapshot cannot load
     await page.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, 'onLine', { configurable: true, get: () => false }); // 📴
     });
-    // 🌐 and the route cannot answer, if a fetch is attempted anyway
     await page.route('**/api/search/**', (route) => route.abort('internetdisconnected'));
     await page.setViewportSize({ width: 1180, height: 800 }); // 💻
     await openPage(page, '/'); // 🏠

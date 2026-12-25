@@ -74,6 +74,16 @@
     "reportLink": "Signaler un lien cassé",
     "openIssue": "Ouvrir un ticket sur GitHub"
   },
+  "Offline": {
+    "title": "Vous êtes hors ligne",
+    "lede": "Cette page n’est pas encore enregistrée. La doc et la recherche déjà en cache restent disponibles hors ligne.",
+    "tryAgain": "Réessayer",
+    "backHome": "Retour à l’accueil",
+    "shortcuts": "Pages en cache",
+    "home": "Accueil",
+    "quickStart": "Démarrage rapide",
+    "icons": "Icônes"
+  },
   "Welcome": {
     "meta": {
       "title": "Bienvenue · abElements"
@@ -473,7 +483,15 @@
     "filled": "Plein",
     "weight": "Épaisseur",
     "weightHint": "Contour seulement",
-    "weights": { "100": "Fin", "200": "Extra-léger", "300": "Léger", "400": "Normal", "500": "Moyen", "600": "Demi-gras", "700": "Gras" },
+    "weights": {
+      "100": "Fin",
+      "200": "Extra-léger",
+      "300": "Léger",
+      "400": "Normal",
+      "500": "Moyen",
+      "600": "Demi-gras",
+      "700": "Gras"
+    },
     "grid": "Grille d'icônes",
     "sort": "A–Z",
     "results": "{count} icônes",
