@@ -161,6 +161,8 @@ describe('Serwist registration & config 📱', () => {
     const layout = read('app/[locale]/layout.tsx');
     expect(layout).toContain('SerwistProvider');
     expect(layout).toContain('/serwist/sw.js');
+    // 🍞 0.2.43: the update prompt lives in the same layout
+    expect(layout).toContain('PwaShell');
   });
 
   it('wraps next.config with withSerwist and keeps MDX + i18n', () => {

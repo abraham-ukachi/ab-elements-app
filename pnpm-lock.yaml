@@ -21,8 +21,8 @@ importers:
         specifier: 0.2.6
         version: 0.2.6(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       ab-nextjs-components:
-        specifier: ^0.8.6
-        version: 0.8.6(4c2215b11d117b6f92941b78622e4785)
+        specifier: ^0.9.0
+        version: 0.9.0(4c2215b11d117b6f92941b78622e4785)
       ab-nextjs-core:
         specifier: 0.2.4
         version: 0.2.4(clsx@2.1.1)(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1587,11 +1587,11 @@ packages:
       react-dom:
         optional: true
 
-  ab-nextjs-components@0.8.6:
-    resolution: {integrity: sha512-o+H1nM32/t6u+fgk8zJCYUzFISsHj+Ik0n6zXI1JbFOe5tMi8w9dDZ8SlYOOihFcTJ9K2cQXHBkRE4I/kvA16A==}
+  ab-nextjs-components@0.9.0:
+    resolution: {integrity: sha512-LFCIq3lWnbf6FdxCHJXYngqFl+hhkTwgdNPKboiPfb0i5JpDmZfacNRpZZyJ4EfAQrMc14TQljCckzvcjos/uQ==}
     peerDependencies:
       ab-nextjs-animations: ^0.2.5
-      ab-nextjs-hooks: ^0.1.9
+      ab-nextjs-hooks: ^0.2.0
       ab-nextjs-icons: ^0.3.1
       ab-nextjs-theme: ^0.3.9
       clsx: ^2
@@ -5338,7 +5338,7 @@ snapshots:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
-  ab-nextjs-components@0.8.6(4c2215b11d117b6f92941b78622e4785):
+  ab-nextjs-components@0.9.0(4c2215b11d117b6f92941b78622e4785):
     dependencies:
       ab-nextjs-animations: 0.2.6(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       ab-nextjs-hooks: 0.2.0(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@26.6.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

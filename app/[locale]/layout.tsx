@@ -82,6 +82,8 @@ import { SERWIST_SW_URL } from '@/lib/serwist';
 import Splash, { abSplashGateScript } from '@/components/app/splash';
 // import the (pre-paint 🚦) package-manager key migration (`ab-welcome-pm` → `ab-pm`, D27 📦)
 import { abPmMigrationScript } from '@/lib/install-pm';
+// import the PWA shell (G12 update toast + iOS Add to Home Screen, 0.2.43) 📱
+import PwaShell from '@/components/app/pwa/shell';
 
 // import the global styles 🎨
 import '../globals.css';
@@ -172,7 +174,11 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         <Splash />
         {/* 🛠️ register `/serwist/sw.js` after hydration; children stay server-rendered */}
         <SerwistProvider swUrl={SERWIST_SW_URL}>
-          <AbI18nProvider config={abI18nConfig}>{children}</AbI18nProvider>
+          <AbI18nProvider config={abI18nConfig}>
+            {children}
+            {/* 📱 0.2.43: toaster + waiting-worker prompt + iOS install hint */}
+            <PwaShell />
+          </AbI18nProvider>
         </SerwistProvider>
       </body>
     </html>

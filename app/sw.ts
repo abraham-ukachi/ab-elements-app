@@ -49,6 +49,8 @@
 // 🛠️ 0.2.41: the Serwist worker. `skipWaiting` stays false so a waiting worker does not take over
 //    until the page posts `{ type: 'SKIP_WAITING' }` (the 0.2.43 "A new version is available · Reload"
 //    prompt). Serwist already listens for that message when `skipWaiting` is false.
+//    0.2.43: the locale layout posts that message from the Reload action; `addEventListeners()`
+//    keeps Serwist's SKIP_WAITING handler, `clientsClaim` and navigation preload.
 //    `/api/search/*` uses StaleWhileRevalidate BEFORE `defaultCache` (whose `/api/*` rule is NetworkFirst),
 //    so search stays fast & offline while a deploy still revalidates the snapshot.
 //    0.2.42: a failed document navigation falls back to the matching locale offline page

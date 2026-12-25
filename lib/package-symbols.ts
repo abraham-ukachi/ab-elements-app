@@ -198,6 +198,8 @@ export const AB_PACKAGE_SYMBOLS = {
     'AbContentTab', // 📦
     'AbDocPager', // 📦
     'AbPropsTable', // 📦
+    'AbToast', // 🍞 components 0.9.0
+    'AbToaster', // 🍞 components 0.9.0
   ], // 🧩 public components from the root barrel
   i18n: [
     'AbI18nProvider', // 📦
