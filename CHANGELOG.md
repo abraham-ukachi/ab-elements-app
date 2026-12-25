@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.43](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.42...v0.2.43) (2026-12-25)
+
+* :sparkles: Prompt to reload when Serwist has a waiting worker: one persistent `AbToast` from `ab-nextjs-components` 0.9.0, queued with `useAbToastQueue`, localized in en, fr, es and ru
+* :sparkles: Reload posts `{ type: 'SKIP_WAITING' }` to the waiting worker and reloads once on `controllerchange`. The shared toast id keeps a single update prompt
+* :sparkles: Show a localized iOS Safari Add to Home Screen hint when `navigator.standalone` is false, dismiss it in `localStorage`, and hide it while the update toast is visible
+* :arrow_up: Use ab-nextjs-components 0.9.0 (`AbToast`, `AbToaster`). `ab-nextjs-hooks` stays `^0.2.0`. Both packages are past pnpm's 24h release-age window, so there is no D33 pin
+* :white_check_mark: Cover SKIP_WAITING, iOS Safari detection, dismiss persistence, toast deferral, all four locales, and the update toast plus install hint in the browser
+
 ### [0.2.42](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.41...v0.2.42) (2026-12-24)
 
 * :sparkles: Add static offline pages at `/offline`, `/fr/offline`, `/es/offline` and `/ru/offline`, and precache them with the package revision
