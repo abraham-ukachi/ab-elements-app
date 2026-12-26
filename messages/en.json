@@ -84,6 +84,17 @@
     "quickStart": "Quick start",
     "icons": "Icons"
   },
+  "Pwa": {
+    "updateAvailable": "A new version is available",
+    "reload": "Reload",
+    "installTitle": "Install AbElements",
+    "installHintBefore": "Tap",
+    "installShare": "Share",
+    "installHintAfter": "→ Add to Home Screen",
+    "dismissInstall": "Dismiss install hint",
+    "notifications": "Notifications",
+    "dismissToast": "Dismiss"
+  },
   "Welcome": {
     "meta": {
       "title": "Welcome · abElements"

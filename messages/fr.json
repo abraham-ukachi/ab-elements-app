@@ -84,6 +84,17 @@
     "quickStart": "Démarrage rapide",
     "icons": "Icônes"
   },
+  "Pwa": {
+    "updateAvailable": "Une nouvelle version est disponible",
+    "reload": "Recharger",
+    "installTitle": "Installer AbElements",
+    "installHintBefore": "Touchez",
+    "installShare": "Partager",
+    "installHintAfter": "→ Sur l’écran d’accueil",
+    "dismissInstall": "Masquer l’astuce d’installation",
+    "notifications": "Notifications",
+    "dismissToast": "Fermer"
+  },
   "Welcome": {
     "meta": {
       "title": "Bienvenue · abElements"

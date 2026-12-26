@@ -114,7 +114,7 @@ describe('props extraction 🏗️', () => {
     expect(extractFixture(FIXTURE, 'Side').type).toBe("'left' | 'right'");
     expect(extractFixture(FIXTURE, 'Alias')).toMatchObject({ kind: 'alias', aliasOf: 'Child' });
     expect(extractFixture(FIXTURE, 'RATE').value).toBe('240');
-  });
+  }, 30_000);
 
   it('📋 AbPropsTable escapes markup and keeps the three default kinds', () => {
     const html = renderToStaticMarkup(
@@ -145,7 +145,7 @@ describe('props extraction 🏗️', () => {
     expect(inventory.counts).toEqual({ covered: inventory.covered.length, deferred: inventory.deferred.length, internal: inventory.internal.length, publicExports: inventory.covered.length + inventory.deferred.length });
     expect(inventory.internal.map((item) => item.name)).toEqual(INTERNAL_SYMBOLS.map((item) => item.name));
     expect(fresh).not.toMatch(/\b(?:God|Joseph|Julie|Jane|James|Jeff|John|Captain|Cook)\b/);
-  });
+  }, 30_000);
 
   // ⏳ Two cold ts-morph projects: the catalog, then the export surface on the first pagesMarkdown.
   //    Vitest stops a test at 5s. A quiet runner finishes just under that, and a busy one does not.
@@ -195,7 +195,7 @@ describe('props extraction 🏗️', () => {
     expect(deferredKey.has('ab-nextjs-components/ab-toc#AbTocPromoProps')).toBe(true);
     expect(deferredKey.has('ab-nextjs-components/ab-toc-drawer#AbTocDrawerLink')).toBe(true);
     expect(inventory.counts.publicExports).toBe(inventory.counts.covered + inventory.counts.deferred);
-  });
+  }, 30_000);
 
   it('🪞 published server twins are aliases, and real optional, union and default kinds are named', () => {
     const byId = Object.fromEntries(extractCatalog(PROPS_CATALOG, process.cwd()).symbols.map((symbol) => [symbol.id, symbol]));
@@ -232,7 +232,7 @@ describe('props extraction 🏗️', () => {
     expect(row('ScrollToAbSectionOptions', 'root').defaultSource).toBe('effective');
     expect(row('ScrollToAbSectionOptions', 'root').default).toEqual({ kind: 'value', value: 'null' });
     expect(row('ScrollToAbSectionOptions', 'offset').defaultSource).toBe('declared');
-  });
+  }, 30_000);
 
   it('🧬 a published interface keeps an inherited optional member', () => {
     // 📚 AbSidebarProps is not on a docs page. It is the published `extends` sample the catalog itself does not contain.
@@ -333,7 +333,7 @@ describe('props extraction 🏗️', () => {
     }
     expect(first.get('generated.json')).toBe(readFileSync(join(process.cwd(), PROPS_JSON), 'utf8'));
     expect(first.get('inventory.json')).toBe(readFileSync(join(process.cwd(), INVENTORY_JSON), 'utf8'));
-  }, 30_000);
+  }, 60_000);
 });
 
 

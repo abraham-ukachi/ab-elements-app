@@ -84,6 +84,17 @@
     "quickStart": "Быстрый старт",
     "icons": "Иконки"
   },
+  "Pwa": {
+    "updateAvailable": "Доступна новая версия",
+    "reload": "Перезагрузить",
+    "installTitle": "Установить AbElements",
+    "installHintBefore": "Нажмите",
+    "installShare": "Поделиться",
+    "installHintAfter": "→ На экран «Домой»",
+    "dismissInstall": "Скрыть подсказку об установке",
+    "notifications": "Уведомления",
+    "dismissToast": "Закрыть"
+  },
   "Welcome": {
     "meta": {
       "title": "Добро пожаловать · abElements"

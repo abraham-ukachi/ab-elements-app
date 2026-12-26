@@ -30,7 +30,7 @@
  * @authors: Abraham Ukachi <abrahamukachi@gmail.com>
 *
 * Example usage:
-*   1+|> additionalPrecacheEntries() // → [{ url: '/', revision: '0.2.42' }, …]
+*   1+|> additionalPrecacheEntries() // → [{ url: '/', revision: '0.2.43' }, …]
 *    -|> SERWIST_SW_URL              // → `/serwist/sw.js`
 *
 */
@@ -69,7 +69,7 @@ export const SERWIST_HOME_PATHS = ['/', '/fr', '/es', '/ru'] as const;
  * @returns { string }
  */
 export function serwistPrecacheRevision(): string {
-  // 🔖 e.g. `0.2.42`
+  // 🔖 e.g. `0.2.43`
   return packageJson.version;
 }
 
