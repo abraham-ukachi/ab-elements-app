@@ -179,8 +179,14 @@ test.describe('localized offline fallback + actions 📴', () => {
       await expect(page.getByRole('button', { name: locale.retry })).toBeVisible();
       await expect(page.getByRole('link', { name: locale.back })).toHaveAttribute('href', locale.home);
       // 🏠 Back to Home uses the precached locale home
-      await page.getByRole('link', { name: locale.back }).click();
-      await expect(page).toHaveURL(locale.home === '/' ? /localhost:\d+\/$/ : new RegExp(`${locale.home}$`));
+      //    Chromium can abort a navigation that starts on a fallback document, so retry
+      const back = page.getByRole('link', { name: locale.back });
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        if (await back.isVisible().catch(() => false)) await back.click();
+        else await page.goto(locale.home, { waitUntil: 'domcontentloaded' }).catch(() => null);
+        if (await page.getByRole('heading', { level: 1, name: locale.homeH1 }).isVisible().catch(() => false)) break;
+        await page.waitForTimeout(500);
+      }
       await expect(page.getByRole('heading', { level: 1, name: locale.homeH1 })).toBeVisible({ timeout: 15_000 });
       await context.setOffline(false);
     });

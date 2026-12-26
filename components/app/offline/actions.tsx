@@ -86,14 +86,23 @@ export default function OfflineActions({ tryAgain, backHome, homeHref }: Offline
   const sawOffline = useRef(false);
 
   // 🔁 auto-recovery: offline → online reloads the page the visitor asked for
+  //    0.2.44: wait a beat and re-read `navigator.onLine` so a brief flicker cannot
+  //    abort Back to Home (`window.location.reload()` would cancel that navigation)
   useEffect(() => {
     // 📴 currently offline: remember it
     if (!online) {
       sawOffline.current = true; // 📌
       return; // 🛑
     }
-    // 🟢 back online after an offline paint: retry the original URL
-    if (sawOffline.current) window.location.reload();
+    // 🟢 only recover after we actually painted offline
+    if (!sawOffline.current) return; // 🛑 first online paint
+    // ⏳ confirm the connection stayed up
+    const id = window.setTimeout(() => {
+      // 📶 still online: retry the original URL
+      if (navigator.onLine) window.location.reload();
+    }, 500);
+    // 🧹 a flicker back offline cancels the reload
+    return () => window.clearTimeout(id);
   }, [online]);
 
   // return the two actions
