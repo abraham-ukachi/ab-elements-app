@@ -51,6 +51,9 @@
 //    precached `/api/search/<locale>` snapshot) can answer. A miss then rejects with
 //    `AbSearchOfflineError` (the drawer's check), which the drawer shows as the offline
 //    panel, not as "No results" 📴.
+//    0.2.44: idle warm can finish BEFORE the worker controls the page, so those first
+//    responses never enter `ab-search`. `cacheSearchSnapshots` waits until the worker
+//    is controlling, then fetches again so StaleWhileRevalidate stores the snapshots 🛠️.
 
 // import the drawer row types (type only: this file does not pull the drawer into a server graph) 🔎
 import type { AbSearchDrawerGroup, AbSearchDrawerItem } from 'ab-nextjs-components/ab-search-drawer';
@@ -294,6 +297,73 @@ export function warmSearchIndex(locale: string): void {
   // 🔥 fire and forget
   void loadSearchIndex(locale).catch(() => {
     // 🧯 the open path reports the error; a warm-up must not reject the page
+  });
+}
+
+
+/**
+ * `waitForSearchWorker` - resolve once Serwist controls this page 🛠️
+ *
+ * Idle warm often races the first registration: the fetch succeeds on the network,
+ * the in-memory index is filled, and `ab-search` stays empty. Waiting for
+ * `controller` (or the next `controllerchange`) puts the next fetch on the worker.
+ *
+ * @returns { Promise<boolean> } true when a worker is controlling
+ */
+async function waitForSearchWorker(): Promise<boolean> {
+  // 🚫 SSR / Node: nothing to wait for
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return false;
+  // ⏳ registration finished (or already active)
+  await navigator.serviceWorker.ready;
+  // ✅ already controlling
+  if (navigator.serviceWorker.controller) return true;
+  // 🔁 clientsClaim: the first visit gets a controller a moment later
+  await new Promise<void>((resolve) => {
+    // ⏱️ do not hang the warm if a claim never arrives
+    const timer = setTimeout(() => {
+      // 🧹
+      navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+      // ✅
+      resolve();
+    }, 10_000);
+    // 👂 one claim is enough
+    const onChange = () => {
+      // 🧹
+      clearTimeout(timer);
+      navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+      // ✅
+      resolve();
+    };
+    // 👂
+    navigator.serviceWorker.addEventListener('controllerchange', onChange);
+  });
+  // ✅
+  return Boolean(navigator.serviceWorker.controller);
+}
+
+
+/**
+ * `cacheSearchSnapshots` - refetch `/api/search/<locale>` + icons through the worker 📦
+ *
+ * The memory cache can already hold the index from a pre-controller fetch. This
+ * second trip is what writes `ab-search`, so Ctrl+K still works after an offline reload.
+ *
+ * @param { string } locale
+ * @returns { Promise<void> }
+ */
+export async function cacheSearchSnapshots(locale: string): Promise<void> {
+  // 🚫 unknown locale
+  if (!isClientLocale(locale)) return;
+  // 🛠️ wait until Serwist can intercept
+  const controlled = await waitForSearchWorker();
+  // 🚫 no worker (or claim never arrived)
+  if (!controlled) return;
+  // 🌐 both snapshots, same headers as the drawer client
+  await Promise.all([
+    fetch(`/api/search/${locale}`, { headers: { accept: 'application/json' } }),
+    fetch('/api/search/icons'),
+  ]).catch(() => {
+    // 🧯 a miss is reported when the drawer opens
   });
 }
 

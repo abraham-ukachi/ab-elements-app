@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.44](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.43...v0.2.44) (2026-12-26)
+
+* :bug: Refetch `/api/search/<locale>` and `/api/search/icons` once Serwist controls the page, so the first idle warm cannot leave `ab-search` empty
+* :bug: Debounce the offline page reconnect reload and re-check `navigator.onLine`, so a brief online flicker cannot cancel Back to Home
+* :white_check_mark: Ask Chromium CDP for `Page.getInstallabilityErrors` (`[]`) and `Page.getAppManifest` on `/`, `/fr`, `/es` and `/ru`
+* :white_check_mark: Drive real offline coverage with `context.setOffline(true)`: precached homes, a visited docs page, localized fallbacks and actions, Ctrl+K against `ab-search`, and the localized miss panel
+
 ### [0.2.43](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.42...v0.2.43) (2026-12-25)
 
 * :sparkles: Prompt to reload when Serwist has a waiting worker: one persistent `AbToast` from `ab-nextjs-components` 0.9.0, queued with `useAbToastQueue`, localized in en, fr, es and ru

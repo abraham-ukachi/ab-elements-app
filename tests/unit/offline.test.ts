@@ -167,5 +167,8 @@ describe('offline page wiring 📄', () => {
     expect(actions).toContain('window.location.reload()');
     expect(actions).toContain('useAbOnline');
     expect(actions).toContain('ab-nextjs-hooks/useAbOnline');
+    // ⏳ 0.2.44: recovery waits, then re-checks navigator.onLine
+    expect(actions).toContain('navigator.onLine');
+    expect(actions).toContain('setTimeout');
   });
 });

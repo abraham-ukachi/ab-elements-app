@@ -107,7 +107,7 @@ import { useSidebarRail } from '@/lib/sidebar-rail';
 // import the shell's one search combo and its explicit input policy ⌨️
 import { DOCS_SEARCH_HOTKEY, docsSearchHotkeyOptions } from '@/lib/search-hotkey';
 // import the lazy index client (fetch on first open; zbsearch stays in a later chunk) 🔎
-import { querySearchHits, suggestCachedSearch, toSearchGroups, warmSearchIndex } from '@/lib/search-client';
+import { cacheSearchSnapshots, querySearchHits, suggestCachedSearch, toSearchGroups, warmSearchIndex } from '@/lib/search-client';
 // import the main-pane scroll for a `#hash` result 📜
 import { scrollSearchHit } from '@/lib/search-scroll';
 // import the repo URL (the GitHub button) 🐙
@@ -383,6 +383,7 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
   // 📶 live connection: coming back online re-warms the snapshots Ctrl+K needs
   const online = useAbOnline();
   // 🔥 warm the locale snapshot + the icons file on idle, so the first keystroke often finds them cached
+  //    0.2.44: also refetch through Serwist once it controls the page, so `ab-search` is filled
   useEffect(() => {
     // 🔥 the fetches (a failure is not cached; the drawer shows it on the next query)
     const warm = () => {
@@ -392,15 +393,40 @@ export default function DocsShell({ locale, labels, locales, sections, topLinks,
         // 🧯 a miss is reported when the drawer opens
       });
     };
+    // 📦 0.2.44: a pre-controller warm never entered `ab-search`; this second trip does
+    const fillWorkerCache = () => {
+      // 🛠️ wait for the controller, then store both snapshots
+      void cacheSearchSnapshots(locale);
+    };
+    // 🛠️ fill as soon as the worker is ready, and again if a later worker claims
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      // ⏳
+      void navigator.serviceWorker.ready.then(fillWorkerCache);
+      // 🔁
+      navigator.serviceWorker.addEventListener('controllerchange', fillWorkerCache);
+    }
     // 💤 idle when the browser offers it, else a short timeout
     if (typeof requestIdleCallback === 'function') {
       const id = requestIdleCallback(warm); // 💤
-      return () => cancelIdleCallback(id); // 🧹
+      // 🧹
+      return () => {
+        cancelIdleCallback(id); // 💤
+        // 🛠️
+        if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.removeEventListener('controllerchange', fillWorkerCache);
+        }
+      };
     }
     // ⏱️
     const id = setTimeout(warm, 300);
     // 🧹
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id); // ⏱️
+      // 🛠️
+      if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('controllerchange', fillWorkerCache);
+      }
+    };
   }, [locale, online]);
   // 🌐 the drawer strings
   const t = useAbTranslations('Shell');
