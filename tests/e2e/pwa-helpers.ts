@@ -96,6 +96,9 @@ export async function waitForWorker(page: Page): Promise<void> {
       // 🔖 Serwist stores `/?__WB_REVISION__=<version>`
       if (
         await cache.match('/', { ignoreSearch: true })
+        && await cache.match('/fr', { ignoreSearch: true })
+        && await cache.match('/es', { ignoreSearch: true })
+        && await cache.match('/ru', { ignoreSearch: true })
         && await cache.match('/offline', { ignoreSearch: true })
         && await cache.match('/fr/offline', { ignoreSearch: true })
         && await cache.match('/es/offline', { ignoreSearch: true })

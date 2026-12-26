@@ -180,6 +180,7 @@ test.describe('localized offline fallback + actions 📴', () => {
       await expect(page.getByRole('link', { name: locale.back })).toHaveAttribute('href', locale.home);
       // 🏠 Back to Home uses the precached locale home
       await page.getByRole('link', { name: locale.back }).click();
+      await expect(page).toHaveURL(locale.home === '/' ? /localhost:\d+\/$/ : new RegExp(`${locale.home}$`));
       await expect(page.getByRole('heading', { level: 1, name: locale.homeH1 })).toBeVisible({ timeout: 15_000 });
       await context.setOffline(false);
     });
