@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1798348844203,
+      "tag": "0000_amazing_moon_knight",
+      "breakpoints": true
+    }
+  ]
+}
