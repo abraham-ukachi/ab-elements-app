@@ -215,14 +215,14 @@ There's no `.env.example` in this repo yet, and the app runs without any env var
 |:---------|:--------|:--------|
 | `NEXT_PUBLIC_APP_LANG` | [`app/metadata.ts`](./app/metadata.ts) (`APP_LANG`: `<html lang>` & the web app manifest) | `en` |
 
-The auth + database variables planned for later (`DATABASE_URL`, `AUTH_SECRET`, `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`, `EMAIL_PROVIDER_API_KEY` / `EMAIL_FROM`, `NEXT_PUBLIC_APP_URL`) are described in the [README](./README.md#getting-started-).
+Copy [`.env.example`](./.env.example) for `DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` and `NEXT_PUBLIC_APP_URL`. The same list is in the [README](./README.md#getting-started-).
 
 > WARNING: Local env files (`.env*.local`) are git-ignored. Never commit them, and never paste their values in an issue or a pull request.
 
 
 ### Database
 
-A MySQL 8 schema for accounts, auth, synced settings, the docs catalogue, search, bookmarks and history lives in [`database/schema.sql`](./database/schema.sql) (29 tables, 41 foreign keys). It's a **design only**: nothing is created on Vercel yet. Read [`database/README.md`](./database/README.md) for the recommended provider (TiDB Cloud Starter) and how to apply it, and the [README](./README.md#database) for the ER diagram and the table-by-table reference.
+A MySQL / TiDB schema for Better Auth, synced settings, the docs catalogue, search, bookmarks and history lives in [`database/schema.ts`](./database/schema.ts) and [`database/schema.sql`](./database/schema.sql) (28 tables). Generate migrations with `pnpm db:generate`, apply them with `pnpm db:migrate`, and seed with `pnpm db:seed`. Read [`database/README.md`](./database/README.md) for TiDB Cloud Starter and the Drizzle workflow, and the [README](./README.md#database) for the ER diagram and the table-by-table reference.
 
 > NOTE: Schema changes go in `database/schema.sql` with a 🗃️ `:card_file_box:` commit (see [Gitmoji used in this repo](#gitmoji-used-in-this-repo)).
 
@@ -252,7 +252,9 @@ The tracked files of `ab-elements-app` today (`node_modules`, `.next`, `.vercel`
 │   └── viewport.ts              # StaticViewport & THEME_COLORS (from ab-nextjs-theme)
 ├── database
 │   ├── README.md                # provider notes + how to apply the schema
-│   └── schema.sql               # MySQL 8 DDL
+│   ├── schema.ts                # Drizzle MySQL / TiDB schema
+│   ├── schema.sql               # matching DDL
+│   └── migrations               # drizzle-kit SQL + meta
 ├── public
 │   ├── assets/images            # favicons, manifest icons (squircle/), PWA screenshots
 │   └── *.svg, me.jpg, ...       # logos & pictures used by the pages

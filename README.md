@@ -178,11 +178,13 @@ Environment variables (planned, for auth + database; never commit them):
 
 | Variable | Used for |
 |:---------|:---------|
-| `DATABASE_URL` | MySQL-compatible connection string (injected by the Vercel integration). |
-| `AUTH_SECRET` | Signing / encrypting session cookies and OAuth tokens. |
+| `DATABASE_URL` | TiDB Cloud Starter connection string (injected by the Vercel integration). |
+| `BETTER_AUTH_SECRET` | Better Auth cookie / token secret (wired in 0.2.46). |
+| `RESEND_API_KEY` | Magic links, password resets, "What's new" digest (wired in 0.2.48). |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | "Continue with GitHub" OAuth app. |
-| `EMAIL_PROVIDER_API_KEY` / `EMAIL_FROM` | Magic links, password resets, "What's new" digest. |
 | `NEXT_PUBLIC_APP_URL` | `https://ab-elements.vercel.app` in production. |
+
+See [`.env.example`](./.env.example). The lazy DB client does not throw at build time when `DATABASE_URL` is unset.
 
 
 ## Structure 🗂️
@@ -244,8 +246,8 @@ Environment variables (planned, for auth + database; never commit them):
 
 ## Database
 
-A MySQL 8 schema for accounts, auth, synced settings, the docs catalogue, search, bookmarks and history.
-DDL: [`database/schema.sql`](./database/schema.sql) (29 tables, 41 foreign keys, utf8mb4 / InnoDB). Not created anywhere yet: it will be created on Vercel later.
+A MySQL / TiDB schema for Better Auth, synced settings, the docs catalogue, search, bookmarks and history.
+Drizzle source: [`database/schema.ts`](./database/schema.ts). DDL: [`database/schema.sql`](./database/schema.sql) (28 tables, utf8mb4). Apply with `pnpm db:migrate` once `DATABASE_URL` is set. The TiDB instance itself is created on Vercel later.
 
 ### Where it will live (Vercel) ☁️
 
@@ -258,19 +260,18 @@ Vercel has no first-party MySQL product: databases come from the [Vercel Marketp
 | AWS via Vercel Marketplace | Native | $100 credits | - | - | ❌ Offers Aurora **PostgreSQL** / DSQL / DynamoDB, **not MySQL** |
 
 **Why TiDB Cloud Starter:** free to start, MySQL 8 wire-compatible, an HTTP serverless driver for Vercel Functions, enforced foreign keys (the `ON DELETE` rules below actually run), and database branching for preview deployments.
-The schema was test-applied on **MySQL 8.4.6** and **TiDB v8.5.8** (all 29 tables + 41 FKs). On TiDB, `CHECK` constraints are ignored unless `tidb_enable_check_constraint` is on, so the app validates those values too.
+Auth uses Better Auth's 4 standard tables (`user`, `session`, `account`, `verification`) with string IDs. App tables reference `user.id`. On TiDB, `CHECK` constraints are ignored unless `tidb_enable_check_constraint` is on, so the app validates those values too (`database/validation.ts`).
 
 ### ER diagram
 
 ```mermaid
 erDiagram
-  users ||--|| profiles : has
-  users ||--o| user_passwords : "signs in with"
-  users ||--o{ oauth_accounts : "links (GitHub)"
-  users ||--o{ sessions : opens
-  users ||--o{ auth_tokens : "receives (magic link, reset)"
-  users ||--|| user_settings : prefers
-  users ||--|| email_preferences : "opts into"
+  user ||--|| profiles : has
+  user ||--o{ account : "signs in with"
+  user ||--o{ session : opens
+  user ||--o{ verification : "receives (magic link, reset)"
+  user ||--|| user_settings : prefers
+  user ||--|| email_preferences : "opts into"
   locales ||--o{ user_settings : "language of"
   doc_versions ||--o{ user_settings : "selected in"
 
@@ -291,21 +292,21 @@ erDiagram
 
   doc_versions ||--o{ search_documents : indexes
   doc_pages ||--o{ search_documents : "opened by"
-  users ||--o{ search_queries : searches
+  user ||--o{ search_queries : searches
   search_documents ||--o{ search_queries : "selected in"
-  users ||--o{ bookmarks : saves
+  user ||--o{ bookmarks : saves
   doc_pages ||--o{ bookmarks : "saved as"
-  users ||--o{ recently_viewed : views
+  user ||--o{ recently_viewed : views
   doc_pages ||--o{ recently_viewed : "viewed as"
 
   packages ||--o{ announcements : "announced in"
   package_versions ||--o{ announcements : "announced in"
-  users ||--o{ email_deliveries : "is sent"
-  auth_tokens ||--o{ email_deliveries : "delivered by"
-  users ||--o{ feedback : reports
+  user ||--o{ email_deliveries : "is sent"
+  verification ||--o{ email_deliveries : "delivered by"
+  user ||--o{ feedback : reports
   doc_pages ||--o{ feedback : "about"
-  users ||--o{ audit_logs : "acts in"
-  sessions ||--o{ audit_logs : "acts in"
+  user ||--o{ audit_logs : "acts in"
+  session ||--o{ audit_logs : "acts in"
 ```
 
 ### Tables
@@ -314,19 +315,18 @@ erDiagram
 
 | Table | Purpose | Key columns | Relations | Powers |
 |:------|:--------|:------------|:----------|:-------|
-| `users` | One row per person. | `public_id` (ULID), `email` (unique, case-insensitive), `email_verified_at`, `username`, `role`, `status`, `terms_accepted_at`, `last_sign_in_at`, `deleted_at` | Parent of every user-owned table | Register, Login, Profile ("Joined Sep 2026"), Settings > Account |
-| `profiles` | Display info. | `display_name`, `initials`, `avatar_url`, `avatar_source`, `bio`, `website_url`, `timezone` | 1:1 `users` (CASCADE) | Profile header, avatar in app bar |
-| `user_passwords` | Email + password credential (optional). | `password_hash` (argon2id), `password_changed_at`, `failed_attempts`, `locked_until` | 1:1 `users` (CASCADE) | Login (Password tab), Settings > "Change password / Last changed 3 months ago" |
-| `oauth_accounts` | Linked identity providers. | `provider` ('github'), `provider_account_id`, `provider_username`, encrypted tokens, `scope` | N:1 `users` (CASCADE); unique (`provider`, `provider_account_id`) | "Continue with GitHub", Profile > Connected accounts |
-| `sessions` | Server-side sessions (the cookie holds an opaque token; only its SHA-256 is stored). | `token_hash`, `auth_method`, `ip_address`, `user_agent`, `device_label`, `expires_at`, `revoked_at` | N:1 `users` (CASCADE) | Staying signed in, "Signed in with GitHub", Sign out |
-| `auth_tokens` | Single-use, short-lived tokens. | `purpose` (magic sign-in / sign-up, email verification, password reset, email change), `token_hash`, `email`, `payload` (JSON), `expires_at` (15 min for magic links), `consumed_at` | N:1 `users` (CASCADE, NULL for sign-up links) | Magic link (Login + Register), Forgot password, email verification, change email |
+| `user` | One row per person (Better Auth). | `id` (varchar(36)), `name`, `email` (unique), `email_verified`, `image` | Parent of every user-owned table | Register, Login, Profile ("Joined Sep 2026"), Settings > Account |
+| `profiles` | Display info. | `display_name`, `initials`, `avatar_url`, `avatar_source`, `bio`, `website_url`, `timezone` | 1:1 `user` (CASCADE) | Profile header, avatar in app bar |
+| `account` | Password hash and linked identity providers (Better Auth). | `provider_id` ('credential' / 'github'), `account_id`, tokens, `password` | N:1 `user` (CASCADE) | Login (Password tab), "Continue with GitHub", Profile > Connected accounts |
+| `session` | Server-side sessions (Better Auth). | `token`, `expires_at`, `ip_address`, `user_agent` | N:1 `user` (CASCADE) | Staying signed in, Sign out |
+| `verification` | Single-use, short-lived tokens (Better Auth). | `identifier`, `value`, `expires_at` (15 min for magic links) | Looked up by identifier | Magic link (Login + Register), Forgot password, email verification, change email |
 
 #### 2. Settings & preferences ⚙️
 
 | Table | Purpose | Key columns | Relations | Powers |
 |:------|:--------|:------------|:----------|:-------|
-| `user_settings` | Synced appearance + docs preferences. | `theme` (system / light / dark), `accent_color`, `density` (compact / comfortable), `font_size_px` (14 / 15 / 16 / 18), `reduced_motion` (NULL = follow OS), `always_show_focus_rings`, `package_manager` (pnpm / npm / yarn / bun), `locale_code`, `docs_version_id`, `sidebar_collapsed`, `settings_version` | 1:1 `users` (CASCADE); N:1 `locales`; N:1 `doc_versions` (SET NULL) | Settings > Appearance, Accessibility, Docs preferences; theme toggle in the app bar; install snippets; "Saved to your account" |
-| `email_preferences` | Mail opt-ins. | `whats_new_digest`, `digest_frequency`, `product_announcements`, `security_alerts`, `unsubscribe_token_hash` | 1:1 `users` (CASCADE) | Settings > Notifications ("What's new emails"), one-click unsubscribe |
+| `user_settings` | Synced appearance + docs preferences. | `theme` (system / light / dark), `accent_color`, `density` (compact / comfortable), `font_size_px` (14 / 15 / 16 / 18), `reduced_motion` (NULL = follow OS), `always_show_focus_rings`, `package_manager` (pnpm / npm / yarn / bun), `locale_code`, `docs_version_id`, `sidebar_collapsed`, `settings_version` | 1:1 `user` (CASCADE); N:1 `locales`; N:1 `doc_versions` (SET NULL) | Settings > Appearance, Accessibility, Docs preferences; theme toggle in the app bar; install snippets; "Saved to your account" |
+| `email_preferences` | Mail opt-ins. | `whats_new_digest`, `digest_frequency`, `product_announcements`, `security_alerts`, `unsubscribe_token_hash` | 1:1 `user` (CASCADE) | Settings > Notifications ("What's new emails"), one-click unsubscribe |
 | `locales` | Languages the UI offers. | `code` (BCP-47), `english_name`, `native_name`, `is_enabled` | Referenced by `user_settings` | Settings > Language, Welcome globe button (`ab-nextjs-i18n`) |
 
 #### 3. Catalogue 📦
@@ -356,20 +356,20 @@ erDiagram
 | Table | Purpose | Key columns | Relations | Powers |
 |:------|:--------|:------------|:----------|:-------|
 | `search_documents` | Denormalised search index, rebuilt on deploy. | `entity_type` (package / element / prop / page / heading / guide), `entity_id`, `title`, `breadcrumb`, `url`, `keywords`, `excerpt`, `weight` | N:1 `doc_versions`, `doc_pages` (CASCADE) | Search drawer results + group counts, 404 search |
-| `search_queries` | Search history. | `query`, `scope`, `source` (cmdk / searchbar / not_found), `results_count`, `selected_url`, `anon_id`, `cleared_at` | N:1 `users` (CASCADE, NULL when signed out); N:1 `search_documents` (SET NULL) | Search drawer "Recent searches", search analytics |
-| `bookmarks` | Favorites. | (`user_id`, `page_id`), `note`, `created_at` | N:M `users` x `doc_pages` (CASCADE) | Profile "Bookmarked docs", "All bookmarks", bookmark icon |
-| `recently_viewed` | Per-user history (upsert). | (`user_id`, `page_id`), `view_count`, `last_viewed_at` | N:M `users` x `doc_pages` (CASCADE) | Profile "Recently viewed" ("2h ago", "Yesterday") + Clear |
+| `search_queries` | Search history. | `query`, `scope`, `source` (cmdk / searchbar / not_found), `results_count`, `selected_url`, `anon_id`, `cleared_at` | N:1 `user` (CASCADE, NULL when signed out); N:1 `search_documents` (SET NULL) | Search drawer "Recent searches", search analytics |
+| `bookmarks` | Favorites. | (`user_id`, `page_id`), `note`, `created_at` | N:M `user` x `doc_pages` (CASCADE) | Profile "Bookmarked docs", "All bookmarks", bookmark icon |
+| `recently_viewed` | Per-user history (upsert). | (`user_id`, `page_id`), `view_count`, `last_viewed_at` | N:M `user` x `doc_pages` (CASCADE) | Profile "Recently viewed" ("2h ago", "Yesterday") + Clear |
 
 #### 6. Communication, feedback & audit 📣
 
 | Table | Purpose | Key columns | Relations | Powers |
 |:------|:--------|:------------|:----------|:-------|
-| `announcements` | Release highlights. | `badge` ('New'), `title`, `body`, `url`, `starts_at`, `ends_at`, `include_in_digest` | N:1 `packages`, `package_versions`, `users` (SET NULL) | Home "New: BottomNav & Sheet" card, Changelog, digest content |
-| `email_deliveries` | Outbound mail log (no bodies). | `template`, `to_email`, `provider_message_id`, `status`, `sent_at` | N:1 `users`, `auth_tokens` (SET NULL) | Debugging magic links / resets, digest delivery |
-| `feedback` | User reports. | `kind` (broken_link / issue / helpful / not_helpful / suggestion), `path`, `message`, `github_issue_url`, `status` | N:1 `users`, `doc_pages` (SET NULL) | "Report an issue", "Report a broken link" (404) |
-| `audit_logs` | Security + account trail. | `event` ('auth.sign_in', 'account.deleted', ...), `ip_address`, `user_agent`, `metadata` | N:1 `users`, `sessions` (SET NULL) | Security review, "new sign-in" alerts, account deletion record |
+| `announcements` | Release highlights. | `badge` ('New'), `title`, `body`, `url`, `starts_at`, `ends_at`, `include_in_digest` | N:1 `packages`, `package_versions`, `user` (SET NULL) | Home "New: BottomNav & Sheet" card, Changelog, digest content |
+| `email_deliveries` | Outbound mail log (no bodies). | `template`, `to_email`, `provider_message_id`, `status`, `sent_at` | N:1 `user`, `verification` (SET NULL) | Debugging magic links / resets, digest delivery |
+| `feedback` | User reports. | `kind` (broken_link / issue / helpful / not_helpful / suggestion), `path`, `message`, `github_issue_url`, `status` | N:1 `user`, `doc_pages` (SET NULL) | "Report an issue", "Report a broken link" (404) |
+| `audit_logs` | Security + account trail. | `event` ('auth.sign_in', 'account.deleted', ...), `ip_address`, `user_agent`, `metadata` | N:1 `user`, `session` (SET NULL) | Security review, "new sign-in" alerts, account deletion record |
 
-> Security notes: passwords are argon2id hashes, all emailed/session tokens are stored as SHA-256 digests, OAuth tokens are encrypted by the app before insert, and nothing secret goes into `audit_logs.metadata`.
+> Security notes: Better Auth stores password hashes on `account.password`. Do not log tokens. Nothing secret goes into `audit_logs.metadata`.
 
 
 ---
@@ -489,7 +489,7 @@ npx ab-nextjs-i18n migrate               # dry run of the message-format migrati
 - [x] Design the database schema ([`database/schema.sql`](./database/schema.sql))
 - [ ] Build the [package gaps](#package-gaps-to-build-first) in their packages, then use them here
 - [ ] Add localization / internationalization (at least: **en**, **fr**, **ru** and **es**) via `ab-nextjs-i18n`
-- [ ] Create the database on Vercel (TiDB Cloud Starter recommended)
+- [ ] Create the database on Vercel (TiDB Cloud Starter recommended; Drizzle schema landed in 0.2.45)
 
 ### Next.JS - TODOs
 - [x] 🌱 Create a `ab-nextjs-core` **npm** package
