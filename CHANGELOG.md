@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.45](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.44...v0.2.45) (2026-12-27)
+
+* :sparkles: Add Drizzle ORM for TiDB Cloud Starter (`drizzle-orm`, `@tidbcloud/serverless`, `drizzle-kit`) with a lazy server-only client that stays quiet when `DATABASE_URL` is unset
+* :card_file_box: Replace the custom plural auth tables with Better Auth's `user`, `session`, `account` and `verification` tables, and point every user-owned app table at `user.id`
+* :card_file_box: Generate the initial SQL migration, document `DATABASE_URL` / `BETTER_AUTH_SECRET` / `RESEND_API_KEY`, and add an idempotent seed for locales, the 8 `ab-nextjs-*` packages and docs `v1.x`
+* :white_check_mark: Cover schema keys and relations, `font_size_px` validation, the lazy client, seed upserts and the generated migration
+* :bug: Accept Prisma TiDB URLs with `?sslaccept=strict`: the HTTP driver ignores the query string, drizzle-kit / mysql2 rewrite it to `ssl={"rejectUnauthorized":true}`, and `pnpm db:migrate` / `pnpm db:seed` load `.env.local`
+* :bug: Use explicit `.ts` extensions on `database/` relative imports so `pnpm db:migrate` and `pnpm db:seed` resolve under Node `--experimental-strip-types`
+* :bug: Replace TiDB-invalid `timestamp(3) DEFAULT (now())` with `DEFAULT CURRENT_TIMESTAMP(3)` on the Better Auth tables and regenerate the initial migration
+
 ### [0.2.44](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.43...v0.2.44) (2026-12-26)
 
 * :bug: Refetch `/api/search/<locale>` and `/api/search/icons` once Serwist controls the page, so the first idle warm cannot leave `ab-search` empty
