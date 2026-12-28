@@ -92,9 +92,10 @@ const TABLES = {
 
 
 describe('📐 Drizzle schema tables', () => {
-  it('lists the 28 Better Auth + app tables', () => {
-    expect(SCHEMA_TABLE_NAMES).toHaveLength(28);
+  it('lists the 29 Better Auth + app tables', () => {
+    expect(SCHEMA_TABLE_NAMES).toHaveLength(29);
     expect(SCHEMA_TABLE_NAMES).toContain('user');
+    expect(SCHEMA_TABLE_NAMES).toContain('rate_limit');
     expect(SCHEMA_TABLE_NAMES).not.toContain('users');
     expect(SCHEMA_TABLE_NAMES).not.toContain('auth_tokens');
   });
@@ -159,18 +160,18 @@ describe('🔗 Drizzle relations', () => {
 });
 
 
-// 📁 the single initial SQL migration (drizzle-kit names it randomly)
-function readInitialMigration(): string {
+// 📁 every generated SQL migration (initial 0.2.45 + later additive files)
+function readAllMigrations(): string {
   const dir = join(process.cwd(), 'database/migrations');
-  const files = readdirSync(dir).filter((name) => name.endsWith('.sql'));
-  expect(files).toHaveLength(1);
-  return readFileSync(join(dir, files[0]!), 'utf8');
+  const files = readdirSync(dir).filter((name) => name.endsWith('.sql')).sort();
+  expect(files.length).toBeGreaterThanOrEqual(1);
+  return files.map((name) => readFileSync(join(dir, name), 'utf8')).join('\n');
 }
 
 
 describe('🚚 generated migration', () => {
   it('creates every expected table', () => {
-    const sql = readInitialMigration();
+    const sql = readAllMigrations();
     for (const name of SCHEMA_TABLE_NAMES) {
       expect(sql).toContain(`CREATE TABLE \`${name}\``);
     }
@@ -180,7 +181,7 @@ describe('🚚 generated migration', () => {
   });
 
   it('uses TiDB-safe timestamp defaults with matching fractional seconds', () => {
-    const sql = readInitialMigration();
+    const sql = readAllMigrations();
     // 🚫 TiDB Error 1067: Invalid default value for created_at
     expect(sql).not.toContain('DEFAULT (now())');
     expect(sql).not.toMatch(/DEFAULT\s*\(/);

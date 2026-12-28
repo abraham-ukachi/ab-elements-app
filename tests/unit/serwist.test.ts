@@ -122,11 +122,12 @@ describe('Serwist route & worker ⚙️', () => {
     // 👷 the worker source
     const sw = read('app/sw.ts');
     // 🔎 search must win over defaultCache's NetworkFirst `/api/*`
-    const searchAt = sw.indexOf('/api/search/');
-    const defaultAt = sw.indexOf('defaultCache');
+    const searchAt = sw.indexOf('const searchCaching');
+    const defaultAt = sw.indexOf('...defaultCache');
     expect(searchAt).toBeGreaterThan(-1);
     expect(defaultAt).toBeGreaterThan(-1);
     expect(searchAt).toBeLessThan(defaultAt);
+    expect(sw).toContain("url.pathname.startsWith('/api/search/')");
     expect(sw).toContain('StaleWhileRevalidate');
     expect(sw).toContain("from 'serwist'");
     expect(sw).toContain("from '@serwist/turbopack/worker'");
@@ -182,7 +183,7 @@ describe('Serwist registration & config 📱', () => {
     expect(nextConfig.headers).toBeTypeOf('function');
     const rules = await nextConfig.headers!();
     // 🔒 catch-all first, then the later Serwist rule (last matching key wins)
-    expect(rules.map((rule) => rule.source)).toEqual(['/:path*', '/serwist/:path*']);
+    expect(rules.map((rule) => rule.source)).toEqual(['/:path*', '/api/auth/:path*', '/serwist/:path*']);
     const serwist = rules.find((rule) => rule.source === '/serwist/:path*');
     expect(serwist?.headers).toEqual(
       expect.arrayContaining([{ key: 'Cache-Control', value: 'no-cache' }]),

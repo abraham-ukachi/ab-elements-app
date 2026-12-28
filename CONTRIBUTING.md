@@ -209,20 +209,26 @@ The real scripts from [`package.json`](./package.json):
 
 ### Environment variables
 
-There's no `.env.example` in this repo yet, and the app runs without any env var today. The only variable the code reads right now is:
+Copy [`.env.example`](./.env.example) to `.env.local`. Never commit real values.
 
 | Variable | Used in | Default |
 |:---------|:--------|:--------|
 | `NEXT_PUBLIC_APP_LANG` | [`app/metadata.ts`](./app/metadata.ts) (`APP_LANG`: `<html lang>` & the web app manifest) | `en` |
+| `DATABASE_URL` | [`lib/db`](./lib/db/index.ts) lazy TiDB client | unset (build still succeeds) |
+| `BETTER_AUTH_SECRET` | [`lib/auth.ts`](./lib/auth.ts) (server-only, ≥ 32 characters) | unset (build still succeeds; `/api/auth/*` returns 503) |
+| `BETTER_AUTH_URL` | Better Auth canonical URL | Production `https://ab-elements.vercel.app`; Preview unset; local `http://localhost:3017` |
+| `NEXT_PUBLIC_APP_URL` | public site URL / trusted origin | `https://ab-elements.vercel.app` |
+| `RESEND_API_KEY` | mail (0.2.48) | unset |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth (0.2.49) | unset |
 
-Copy [`.env.example`](./.env.example) for `DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` and `NEXT_PUBLIC_APP_URL`. The same list is in the [README](./README.md#getting-started-).
+The same list is in the [README](./README.md#getting-started-).
 
 > WARNING: Local env files (`.env*.local`) are git-ignored. Never commit them, and never paste their values in an issue or a pull request.
 
 
 ### Database
 
-A MySQL / TiDB schema for Better Auth, synced settings, the docs catalogue, search, bookmarks and history lives in [`database/schema.ts`](./database/schema.ts) and [`database/schema.sql`](./database/schema.sql) (28 tables). Generate migrations with `pnpm db:generate`, apply them with `pnpm db:migrate`, and seed with `pnpm db:seed`. Read [`database/README.md`](./database/README.md) for TiDB Cloud Starter and the Drizzle workflow, and the [README](./README.md#database) for the ER diagram and the table-by-table reference.
+A MySQL / TiDB schema for Better Auth, synced settings, the docs catalogue, search, bookmarks and history lives in [`database/schema.ts`](./database/schema.ts) and [`database/schema.sql`](./database/schema.sql) (29 tables). Generate migrations with `pnpm db:generate`, apply them with `pnpm db:migrate`, and seed with `pnpm db:seed`. Read [`database/README.md`](./database/README.md) for TiDB Cloud Starter and the Drizzle workflow, and the [README](./README.md#database) for the ER diagram and the table-by-table reference.
 
 > NOTE: Schema changes go in `database/schema.sql` with a 🗃️ `:card_file_box:` commit (see [Gitmoji used in this repo](#gitmoji-used-in-this-repo)).
 

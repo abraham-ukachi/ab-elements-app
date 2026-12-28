@@ -174,17 +174,18 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 | `pnpm start` | `next start` |
 | `pnpm lint` | `eslint .` |
 
-Environment variables (planned, for auth + database; never commit them):
+Environment variables (auth + database; never commit them):
 
 | Variable | Used for |
 |:---------|:---------|
 | `DATABASE_URL` | TiDB Cloud Starter connection string (injected by the Vercel integration). |
-| `BETTER_AUTH_SECRET` | Better Auth cookie / token secret (wired in 0.2.46). |
+| `BETTER_AUTH_SECRET` | Better Auth cookie / token secret. Server-only, at least 32 random characters. Required at runtime in Production, Preview and Development. |
+| `BETTER_AUTH_URL` | Canonical auth URL. **Production:** `https://ab-elements.vercel.app`. **Preview:** leave unset so Better Auth infers the request origin. **Development:** `http://localhost:3017`. |
 | `RESEND_API_KEY` | Magic links, password resets, "What's new" digest (wired in 0.2.48). |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | "Continue with GitHub" OAuth app. |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | "Continue with GitHub" OAuth app (wired in 0.2.49). |
 | `NEXT_PUBLIC_APP_URL` | `https://ab-elements.vercel.app` in production. |
 
-See [`.env.example`](./.env.example). The lazy DB client does not throw at build time when `DATABASE_URL` is unset.
+See [`.env.example`](./.env.example). The lazy DB client and Better Auth modules do not throw at build time when `DATABASE_URL`, `BETTER_AUTH_SECRET` or `BETTER_AUTH_URL` are unset. `/api/auth/*` returns `503` at runtime until the database URL and a strong secret are present.
 
 
 ## Structure 🗂️
@@ -247,7 +248,7 @@ See [`.env.example`](./.env.example). The lazy DB client does not throw at build
 ## Database
 
 A MySQL / TiDB schema for Better Auth, synced settings, the docs catalogue, search, bookmarks and history.
-Drizzle source: [`database/schema.ts`](./database/schema.ts). DDL: [`database/schema.sql`](./database/schema.sql) (28 tables, utf8mb4). Apply with `pnpm db:migrate` once `DATABASE_URL` is set. The TiDB instance itself is created on Vercel later.
+Drizzle source: [`database/schema.ts`](./database/schema.ts). DDL: [`database/schema.sql`](./database/schema.sql) (29 tables, utf8mb4). Apply with `pnpm db:migrate` once `DATABASE_URL` is set. The TiDB instance itself is created on Vercel later.
 
 ### Where it will live (Vercel) ☁️
 
@@ -260,7 +261,7 @@ Vercel has no first-party MySQL product: databases come from the [Vercel Marketp
 | AWS via Vercel Marketplace | Native | $100 credits | - | - | ❌ Offers Aurora **PostgreSQL** / DSQL / DynamoDB, **not MySQL** |
 
 **Why TiDB Cloud Starter:** free to start, MySQL 8 wire-compatible, an HTTP serverless driver for Vercel Functions, enforced foreign keys (the `ON DELETE` rules below actually run), and database branching for preview deployments.
-Auth uses Better Auth's 4 standard tables (`user`, `session`, `account`, `verification`) with string IDs. App tables reference `user.id`. On TiDB, `CHECK` constraints are ignored unless `tidb_enable_check_constraint` is on, so the app validates those values too (`database/validation.ts`).
+Auth uses Better Auth's 4 standard tables (`user`, `session`, `account`, `verification`) plus `rate_limit` for database-backed rate limiting, with string IDs. App tables reference `user.id`. On TiDB, `CHECK` constraints are ignored unless `tidb_enable_check_constraint` is on, so the app validates those values too (`database/validation.ts`).
 
 ### ER diagram
 
@@ -320,6 +321,7 @@ erDiagram
 | `account` | Password hash and linked identity providers (Better Auth). | `provider_id` ('credential' / 'github'), `account_id`, tokens, `password` | N:1 `user` (CASCADE) | Login (Password tab), "Continue with GitHub", Profile > Connected accounts |
 | `session` | Server-side sessions (Better Auth). | `token`, `expires_at`, `ip_address`, `user_agent` | N:1 `user` (CASCADE) | Staying signed in, Sign out |
 | `verification` | Single-use, short-lived tokens (Better Auth). | `identifier`, `value`, `expires_at` (15 min for magic links) | Looked up by identifier | Magic link (Login + Register), Forgot password, email verification, change email |
+| `rate_limit` | Better Auth request counters (`storage: "database"`). | `key` (unique), `count`, `last_request` (epoch ms, BIGINT) | Standalone | Sign-in / sign-up rate limits shared across Vercel Functions |
 
 #### 2. Settings & preferences ⚙️
 

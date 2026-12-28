@@ -30,8 +30,8 @@
 * @authors: Abraham Ukachi <abrahamukachi@gmail.com>
 *
 * Example usage:
-*   1+|> loadLocalEnv()
-*    -|> normalizeDatabaseUrl(process.env.DATABASE_URL!)
+*   1+|> normalizeDatabaseUrl(process.env.DATABASE_URL!)
+*    -|> readNormalizedDatabaseUrl()
 *
 * @since: 0.2.45
 */
@@ -50,12 +50,6 @@
 //    so we rewrite Prisma params to mysql2's `ssl={"rejectUnauthorized":true}`.
 
 
-// import filesystem helpers 📁
-import { existsSync } from 'node:fs';
-// import path join 🧭
-import { join } from 'node:path';
-
-
 // 🧾 Prisma-only MySQL query keys that mysql2 does not understand
 const PRISMA_MYSQL_QUERY_KEYS = [
   'sslaccept',
@@ -66,28 +60,6 @@ const PRISMA_MYSQL_QUERY_KEYS = [
   'pool_timeout',
   'socket_timeout',
 ] as const;
-
-
-/**
- * `loadLocalEnv` - read `.env.local` then `.env` without overriding existing vars 📄
- *
- * Next.js already loads these for `next dev` / `next build`. CLI scripts
- * (`pnpm db:migrate`, `pnpm db:seed`) do not, so they call this first.
- * Missing files are ignored. A value already in `process.env` wins.
- *
- * @param { string } cwd
- * @returns { void }
- */
-export function loadLocalEnv(cwd: string = process.cwd()): void {
-  // 📚 Next.js precedence: `.env.local` first, then `.env`
-  for (const name of ['.env.local', '.env'] as const) {
-    const path = join(cwd, name); // 📁
-    // 🚫 skip missing files (loadEnvFile throws ENOENT)
-    if (!existsSync(path)) continue;
-    // 🔒 Node will not replace keys that are already set
-    process.loadEnvFile(path);
-  }
-}
 
 
 /**
@@ -150,9 +122,8 @@ export function normalizeDatabaseUrl(raw: string): string {
  * @returns { string | undefined }
  */
 export function readNormalizedDatabaseUrl(): string | undefined {
-  // 📄 CLI scripts need `.env.local`; Next.js may already have loaded it
-  loadLocalEnv();
-  // 🌍
+  // 🌍 Next.js and the CLI loaders already populated process.env
+
   const value = process.env.DATABASE_URL?.trim();
   // 🚫 blank counts as unset
   if (!value) return undefined;

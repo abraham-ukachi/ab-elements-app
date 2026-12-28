@@ -22,10 +22,11 @@ Copy [`.env.example`](../.env.example) to `.env.local`. Never commit real values
 | Variable | Used for |
 |:---------|:---------|
 | `DATABASE_URL` | TiDB Cloud Starter connection string. Prisma / Vercel URLs with `?sslaccept=strict` are accepted. |
-| `BETTER_AUTH_SECRET` | Better Auth cookie / token secret (wired in 0.2.46). |
+| `BETTER_AUTH_SECRET` | Better Auth cookie / token secret (0.2.46). Server-only, at least 32 random characters. |
+| `BETTER_AUTH_URL` | Canonical auth URL. Production: `https://ab-elements.vercel.app`. Preview: leave unset. Local: `http://localhost:3017`. |
 | `RESEND_API_KEY` | Magic links and the What's new digest (wired in 0.2.48). |
 
-The lazy client in [`lib/db`](../lib/db/index.ts) does **not** throw at import or `next build` time when `DATABASE_URL` is unset. `getDb()` throws only when a query actually needs the database.
+The lazy client in [`lib/db`](../lib/db/index.ts) does **not** throw at import or `next build` time when `DATABASE_URL` is unset. `getDb()` throws only when a query actually needs the database. Better Auth (`lib/auth.ts`) is lazy in the same way: importing it never constructs the server, and `/api/auth/*` returns `503` until `DATABASE_URL` and a strong `BETTER_AUTH_SECRET` are set.
 
 `@tidbcloud/serverless` parses `mysql://…/test?sslaccept=strict` and ignores the query string; it always connects over HTTPS. `pnpm db:migrate` and `pnpm db:seed` load `.env.local` when `DATABASE_URL` is not already exported. drizzle-kit (`db:push` / `db:studio`) rewrites `sslaccept=strict` to mysql2's `ssl={"rejectUnauthorized":true}` so mysql2 neither warns nor turns TLS off.
 
@@ -58,7 +59,7 @@ mysql --host "$TIDB_HOST" --port 4000 --user "$TIDB_USER" -p --ssl-mode=VERIFY_I
       --database ab_elements < database/schema.sql
 ```
 
-- 28 tables: Better Auth `user` / `session` / `account` / `verification`, plus the app and catalogue tables.
+- 29 tables: Better Auth `user` / `session` / `account` / `verification` / `rate_limit`, plus the app and catalogue tables.
 - User-owned rows reference `user.id` (`varchar(36)`).
 - TiDB ignores `CHECK` constraints unless `tidb_enable_check_constraint = ON`: validate enum-like values in the app as well (`database/validation.ts`).
 - The `FULLTEXT ... WITH PARSER ngram` index at the bottom of `schema.sql` is **MySQL-only** and commented out.
@@ -73,6 +74,7 @@ Better Auth owns identity. The old custom tables (`users`, `user_passwords`, `oa
 | `session` | Server-side sessions. |
 | `account` | Password hashes and OAuth providers (GitHub). |
 | `verification` | Magic links, email verification, password reset. |
+| `rate_limit` | Database-backed Better Auth rate-limit counters (`key`, `count`, `last_request`). |
 
 App tables (`profiles`, `user_settings`, `email_preferences`, `bookmarks`, `recently_viewed`, `feedback`, `audit_logs`, …) link to `user.id`.
 
