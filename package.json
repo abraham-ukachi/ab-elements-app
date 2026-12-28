@@ -1,6 +1,6 @@
 {
   "name": "ab-elements-app",
-  "version": "0.2.44",
+  "version": "0.2.45",
   "description": "abElements is the home of every Ab package: docs, live examples, and an installable PWA, built with the same packages it documents.",
   "private": true,
   "homepage": "https://ab-elements.vercel.app/",
@@ -45,6 +45,11 @@
     "test:e2e": "playwright test",
     "check:no-eval": "node scripts/check-no-eval.mjs",
     "check:icons-budget": "node --experimental-strip-types scripts/icons-budget.mts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --experimental-strip-types database/migrate.ts",
+    "db:push": "drizzle-kit push",
+    "db:seed": "node --experimental-strip-types database/seed.ts",
+    "db:studio": "drizzle-kit studio",
     "lighthouse": "node scripts/lighthouse.mjs",
     "lighthouse:strict": "node scripts/lighthouse.mjs --strict"
   },
@@ -54,6 +59,7 @@
   "packageManager": "pnpm@11.3.0",
   "dependencies": {
     "@serwist/turbopack": "9.6.0",
+    "@tidbcloud/serverless": "0.3.0",
     "@types/mdx": "2.0.14",
     "@zbsearch/stemmers": "4.0.1",
     "ab-nextjs-animations": "0.2.6",
@@ -65,6 +71,7 @@
     "ab-nextjs-icons": "^0.3.1",
     "ab-nextjs-theme": "^0.3.12",
     "clsx": "^2.1.1",
+    "drizzle-orm": "0.45.4",
     "fumadocs-core": "16.17.9",
     "fumadocs-mdx": "15.4.10",
     "next": "16.3.4",
@@ -83,6 +90,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "chrome-launcher": "1.2.2",
+    "drizzle-kit": "0.31.11",
     "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.3.4",
