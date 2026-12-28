@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.46](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.45...v0.2.46) (2026-12-28)
+
+* :sparkles: Add lazy Better Auth (`better-auth` 1.7.32) with email + password, a Drizzle MySQL adapter on `user` / `session` / `account` / `verification` / `rate_limit`, and `/api/auth/[...all]`
+* :lock: Fail closed without a 32+ character `BETTER_AUTH_SECRET`, keep CSRF / Origin checks on, set HttpOnly SameSite=Lax cookies (Secure in production), and allow only exact trusted origins
+* :card_file_box: Store Better Auth rate-limit counters in TiDB (`storage: "database"`) with tighter `/sign-in/email` and `/sign-up/email` windows, and generate the `rate_limit` migration
+* :shield: Keep `/api/auth/*` on NetworkOnly in the service worker and send `Cache-Control: no-store`; missing `DATABASE_URL` or secret returns `503` without leaking internals
+* :memo: Document `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` (canonical HTTPS in Production, unset on Preview)
+* :white_check_mark: Cover lazy init with env unset, `getServerSession()` returning `null`, trusted origins, cookie / CSRF / rate-limit config, the 503 route, and Drizzle table wiring
+* :recycle: Move CLI `.env.local` loading to `database/load-env.ts` so the auth route does not trace the repo
+
 ### [0.2.45](https://github.com/abraham-ukachi/ab-elements-app/compare/v0.2.44...v0.2.45) (2026-12-27)
 
 * :sparkles: Add Drizzle ORM for TiDB Cloud Starter (`drizzle-orm`, `@tidbcloud/serverless`, `drizzle-kit`) with a lazy server-only client that stays quiet when `DATABASE_URL` is unset
