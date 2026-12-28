@@ -49,6 +49,8 @@
 //    (TEXT keys need a prefix length, which Better Auth's CLI now avoids).
 
 
+// import Drizzle's SQL helper for TiDB-safe timestamp defaults 🕒
+import { sql } from 'drizzle-orm';
 // import the MySQL column builders from `drizzle-orm` 🧱
 import {
   boolean,
@@ -58,6 +60,10 @@ import {
   timestamp,
   varchar,
 } from 'drizzle-orm/mysql-core';
+
+
+// 🕒 TiDB rejects `DEFAULT (now())` on timestamp(3); use matching CURRENT_TIMESTAMP(3)
+const timestampNow = sql`CURRENT_TIMESTAMP(3)`;
 
 
 // 🆔 Better Auth string IDs (UUID / nanoid) fit in 36 characters
@@ -77,9 +83,9 @@ export const user = mysqlTable('user', {
   // 🖼️ avatar URL (GitHub or upload); NULL falls back to initials
   image: text('image'),
   // 🕒 created / updated in UTC, millisecond precision like the rest of the schema
-  createdAt: timestamp('created_at', { fsp: 3 }).defaultNow().notNull(),
+  createdAt: timestamp('created_at', { fsp: 3 }).default(timestampNow).notNull(),
   updatedAt: timestamp('updated_at', { fsp: 3 })
-    .defaultNow()
+    .default(timestampNow)
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
 });
@@ -96,7 +102,7 @@ export const session = mysqlTable(
     // 🔑 unique session token Better Auth looks up
     token: varchar('token', { length: 255 }).notNull().unique(),
     // 🕒 created / updated
-    createdAt: timestamp('created_at', { fsp: 3 }).defaultNow().notNull(),
+    createdAt: timestamp('created_at', { fsp: 3 }).default(timestampNow).notNull(),
     updatedAt: timestamp('updated_at', { fsp: 3 })
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
@@ -138,7 +144,7 @@ export const account = mysqlTable(
     scope: text('scope'),
     // 🔒 password hash for email + password users (NULL for GitHub-only)
     password: text('password'),
-    createdAt: timestamp('created_at', { fsp: 3 }).defaultNow().notNull(),
+    createdAt: timestamp('created_at', { fsp: 3 }).default(timestampNow).notNull(),
     updatedAt: timestamp('updated_at', { fsp: 3 })
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
@@ -162,9 +168,9 @@ export const verification = mysqlTable(
     value: text('value').notNull(),
     // ⌛ magic links: +15 min (Login mock copy)
     expiresAt: timestamp('expires_at', { fsp: 3 }).notNull(),
-    createdAt: timestamp('created_at', { fsp: 3 }).defaultNow().notNull(),
+    createdAt: timestamp('created_at', { fsp: 3 }).default(timestampNow).notNull(),
     updatedAt: timestamp('updated_at', { fsp: 3 })
-      .defaultNow()
+      .default(timestampNow)
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },

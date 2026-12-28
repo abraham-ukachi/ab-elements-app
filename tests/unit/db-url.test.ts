@@ -46,7 +46,7 @@
 // 🧪 Prisma `?sslaccept=strict` rewrite, `.env.local` loading, migrator splitting, upsert SQL.
 
 // import filesystem helpers 📁
-import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, writeFileSync, readFileSync } from 'node:fs';
 // import tmpdir + join 🧭
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -143,7 +143,9 @@ describe('🚚 migration statement splitting', () => {
     expect(joined).toContain('CREATE TABLE `user`');
     expect(joined).toContain('CREATE TABLE `locales`');
     expect(joined).not.toContain('--> statement-breakpoint');
-    const raw = readFileSync('./database/migrations/0000_amazing_moon_knight.sql', 'utf8');
+    const sqlFile = readdirSync('./database/migrations').find((name) => name.endsWith('.sql'));
+    expect(sqlFile).toBeDefined();
+    const raw = readFileSync(`./database/migrations/${sqlFile}`, 'utf8');
     expect(raw).toContain('--> statement-breakpoint');
   });
 });

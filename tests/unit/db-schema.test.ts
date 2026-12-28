@@ -45,8 +45,8 @@
 
 // 🧪 Schema tables, primary / foreign keys, user.id links and Drizzle relations.
 
-// import { readFileSync } from node 📂
-import { readFileSync } from 'node:fs';
+// import { readdirSync, readFileSync } from node 📂
+import { readdirSync, readFileSync } from 'node:fs';
 // import { join } from node 🧭
 import { join } from 'node:path';
 // import Vitest 🧪
@@ -159,18 +159,35 @@ describe('🔗 Drizzle relations', () => {
 });
 
 
+// 📁 the single initial SQL migration (drizzle-kit names it randomly)
+function readInitialMigration(): string {
+  const dir = join(process.cwd(), 'database/migrations');
+  const files = readdirSync(dir).filter((name) => name.endsWith('.sql'));
+  expect(files).toHaveLength(1);
+  return readFileSync(join(dir, files[0]!), 'utf8');
+}
+
+
 describe('🚚 generated migration', () => {
   it('creates every expected table', () => {
-    const sql = readFileSync(
-      join(process.cwd(), 'database/migrations/0000_amazing_moon_knight.sql'),
-      'utf8',
-    );
+    const sql = readInitialMigration();
     for (const name of SCHEMA_TABLE_NAMES) {
       expect(sql).toContain(`CREATE TABLE \`${name}\``);
     }
     expect(sql).toContain('ck_user_settings_font_size');
     expect(sql).toContain('REFERENCES `user`(`id`)');
     expect(sql).not.toContain('CREATE TABLE `users`');
+  });
+
+  it('uses TiDB-safe timestamp defaults with matching fractional seconds', () => {
+    const sql = readInitialMigration();
+    // 🚫 TiDB Error 1067: Invalid default value for created_at
+    expect(sql).not.toContain('DEFAULT (now())');
+    expect(sql).not.toMatch(/DEFAULT\s*\(/);
+    // 🕒 timestamp(3) / datetime(3) must default with CURRENT_TIMESTAMP(3)
+    expect(sql).not.toMatch(/(?:timestamp|datetime)\(3\)[^\n]*DEFAULT CURRENT_TIMESTAMP(?!\(3\))/);
+    expect(sql).not.toMatch(/ON UPDATE CURRENT_TIMESTAMP(?!\(3\))/);
+    expect(sql).toContain('timestamp(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)');
   });
 });
 
