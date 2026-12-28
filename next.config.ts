@@ -141,6 +141,8 @@ const nextConfig: NextConfig = {
     // so browsers always revalidate `/serwist/sw.js` (0.2.41) 🛠️
     return [
       { source: '/:path*', headers: securityHeaders },
+      // 🔐 auth cookies / session JSON must never be stored by a CDN or the browser cache
+      { source: '/api/auth/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
       { source: '/serwist/:path*', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
     ];
   },

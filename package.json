@@ -58,6 +58,7 @@
   },
   "packageManager": "pnpm@11.3.0",
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.32",
     "@serwist/turbopack": "9.6.0",
     "@tidbcloud/serverless": "0.3.0",
     "@types/mdx": "2.0.14",
@@ -70,6 +71,7 @@
     "ab-nextjs-i18n": "0.1.0",
     "ab-nextjs-icons": "^0.3.1",
     "ab-nextjs-theme": "^0.3.12",
+    "better-auth": "1.7.32",
     "clsx": "^2.1.1",
     "drizzle-orm": "0.45.4",
     "fumadocs-core": "16.17.9",

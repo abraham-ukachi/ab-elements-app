@@ -51,6 +51,7 @@
 //    prompt). Serwist already listens for that message when `skipWaiting` is false.
 //    0.2.43: the locale layout posts that message from the Reload action; `addEventListeners()`
 //    keeps Serwist's SKIP_WAITING handler, `clientsClaim` and navigation preload.
+//    `/api/auth/*` uses NetworkOnly BEFORE `defaultCache`, so session cookies are never cached.
 //    `/api/search/*` uses StaleWhileRevalidate BEFORE `defaultCache` (whose `/api/*` rule is NetworkFirst),
 //    so search stays fast & offline while a deploy still revalidates the snapshot.
 //    0.2.42: a failed document navigation falls back to the matching locale offline page
@@ -60,7 +61,7 @@
 import { defaultCache } from '@serwist/turbopack/worker';
 // import the Serwist runtime, the search strategy & the cache types 🛠️
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
-import { ExpirationPlugin, Serwist, StaleWhileRevalidate } from 'serwist';
+import { ExpirationPlugin, NetworkOnly, Serwist, StaleWhileRevalidate } from 'serwist';
 // import the locale fallback matcher (relative: the worker compile has no `@/` alias) 📴
 import { isDocumentNavigation, localeFromPathname } from '../lib/offline';
 
@@ -74,6 +75,16 @@ declare global {
 
 // 👷 the worker global (this file is not a window script)
 declare const self: ServiceWorkerGlobalScope;
+
+
+// 🔐 `/api/auth` and `/api/auth/*` — NetworkOnly. Session cookies and credential
+//    responses must never land in Cache Storage (defaultCache's `/api/*` rule is
+//    NetworkFirst for GET, which would otherwise keep a stale session snapshot).
+const authCaching = {
+  matcher: ({ sameOrigin, url }: { sameOrigin: boolean; url: URL }): boolean =>
+    sameOrigin && (url.pathname === '/api/auth' || url.pathname.startsWith('/api/auth/')),
+  handler: new NetworkOnly(),
+};
 
 
 // 🔎 `/api/search/<locale>` and `/api/search/icons` — StaleWhileRevalidate so a visit serves the
@@ -122,7 +133,7 @@ const serwist = new Serwist({
   // 🚀 preload navigations while the worker boots
   navigationPreload: true,
   /* Runtime */
-  runtimeCaching: [searchCaching, ...defaultCache],
+  runtimeCaching: [authCaching, searchCaching, ...defaultCache],
   /* Offline navigations */
   // 📴 more specific locales first; English is the default
   fallbacks: {
