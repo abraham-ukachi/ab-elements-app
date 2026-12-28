@@ -50,7 +50,7 @@
 // import `relations` from `drizzle-orm` 🔗
 import { relations } from 'drizzle-orm';
 // import Better Auth tables 🔐
-import { account, session, user, verification } from './auth-schema';
+import { account, session, user, verification } from './auth-schema.ts';
 // import every app table 📦
 import {
   announcements,
@@ -76,7 +76,7 @@ import {
   searchDocuments,
   searchQueries,
   userSettings,
-} from './app-schema';
+} from './app-schema.ts';
 
 
 // 👤 Better Auth user → sessions, accounts, and every user-owned app table

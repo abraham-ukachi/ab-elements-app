@@ -48,14 +48,14 @@
 
 
 // import the catalogue tables 📦
-import { docVersions, locales, packages } from './schema';
+import { docVersions, locales, packages } from './schema.ts';
 // import the pure seed rows + upsert payloads 🧾
 import {
   buildSeedPlan,
   docVersionUpsertSet,
   localeUpsertSet,
   packageUpsertSet,
-} from './seed-data';
+} from './seed-data.ts';
 
 
 // 🧩 the tiny insert surface the runner needs (real Drizzle db or a mock)

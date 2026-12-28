@@ -56,9 +56,9 @@ import { connect } from '@tidbcloud/serverless';
 // import Drizzle's TiDB serverless adapter 🐬
 import { drizzle } from 'drizzle-orm/tidb-serverless';
 // import the full schema (tables + relations) 📐
-import * as schema from './schema';
+import * as schema from './schema.ts';
 // import URL normalization + `.env.local` loading 🔗
-import { readNormalizedDatabaseUrl } from './url';
+import { readNormalizedDatabaseUrl } from './url.ts';
 
 
 // 💬 thrown only when `getDb()` is called without DATABASE_URL

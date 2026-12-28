@@ -51,9 +51,9 @@
 // import the TiDB migrator 🚚
 import { migrate } from 'drizzle-orm/tidb-serverless/migrator';
 // import the lazy client 🗄️
-import { getDb } from './client';
+import { getDb } from './client.ts';
 // import `.env.local` loading (CLI does not get Next.js env loading) 📄
-import { loadLocalEnv } from './url';
+import { loadLocalEnv } from './url.ts';
 
 
 // 📄 pick up DATABASE_URL from `.env.local` when the shell did not export it

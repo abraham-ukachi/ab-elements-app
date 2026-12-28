@@ -72,7 +72,7 @@ import {
   varbinary,
 } from 'drizzle-orm/mysql-core';
 // import Better Auth's user table (string ids) 🔐
-import { AUTH_ID_LENGTH, session, user, verification } from './auth-schema';
+import { AUTH_ID_LENGTH, session, user, verification } from './auth-schema.ts';
 
 
 // 🕒 DATETIME(3) stored in UTC by the app

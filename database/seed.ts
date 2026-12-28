@@ -48,11 +48,11 @@
 
 
 // import the lazy TiDB client (no `server-only`: this is a Node script) 🗄️
-import { getDb } from './client';
+import { getDb } from './client.ts';
 // import the idempotent runner 🔁
-import { applySeed } from './seed-runner';
+import { applySeed } from './seed-runner.ts';
 // import `.env.local` loading (CLI does not get Next.js env loading) 📄
-import { loadLocalEnv } from './url';
+import { loadLocalEnv } from './url.ts';
 
 
 // 📄 pick up DATABASE_URL from `.env.local` when the shell did not export it

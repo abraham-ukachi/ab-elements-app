@@ -57,6 +57,6 @@ export {
   isDatabaseConfigured,
   resetDb,
   type AbDatabase,
-} from '../../database/client';
+} from '../../database/client.ts';
 // 🔗 Prisma `?sslaccept=strict` rewrite, also used by drizzle-kit
-export { normalizeDatabaseUrl } from '../../database/url';
+export { normalizeDatabaseUrl } from '../../database/url.ts';

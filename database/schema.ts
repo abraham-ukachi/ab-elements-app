@@ -48,11 +48,11 @@
 
 
 // 🔐 Better Auth's 4 standard tables
-export * from './auth-schema';
+export * from './auth-schema.ts';
 // 📦 every app & catalogue table
-export * from './app-schema';
+export * from './app-schema.ts';
 // 🔗 Drizzle relations
-export * from './relations';
+export * from './relations.ts';
 
 
 // 📋 expected table names (unit tests + migration sanity)
