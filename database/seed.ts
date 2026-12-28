@@ -51,6 +51,12 @@
 import { getDb } from './client';
 // import the idempotent runner 🔁
 import { applySeed } from './seed-runner';
+// import `.env.local` loading (CLI does not get Next.js env loading) 📄
+import { loadLocalEnv } from './url';
+
+
+// 📄 pick up DATABASE_URL from `.env.local` when the shell did not export it
+loadLocalEnv();
 
 
 /**

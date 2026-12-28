@@ -21,11 +21,15 @@ Copy [`.env.example`](../.env.example) to `.env.local`. Never commit real values
 
 | Variable | Used for |
 |:---------|:---------|
-| `DATABASE_URL` | TiDB Cloud Starter connection string. |
+| `DATABASE_URL` | TiDB Cloud Starter connection string. Prisma / Vercel URLs with `?sslaccept=strict` are accepted. |
 | `BETTER_AUTH_SECRET` | Better Auth cookie / token secret (wired in 0.2.46). |
 | `RESEND_API_KEY` | Magic links and the What's new digest (wired in 0.2.48). |
 
 The lazy client in [`lib/db`](../lib/db/index.ts) does **not** throw at import or `next build` time when `DATABASE_URL` is unset. `getDb()` throws only when a query actually needs the database.
+
+`@tidbcloud/serverless` parses `mysql://…/test?sslaccept=strict` and ignores the query string; it always connects over HTTPS. `pnpm db:migrate` and `pnpm db:seed` load `.env.local` when `DATABASE_URL` is not already exported. drizzle-kit (`db:push` / `db:studio`) rewrites `sslaccept=strict` to mysql2's `ssl={"rejectUnauthorized":true}` so mysql2 neither warns nor turns TLS off.
+
+The migrator splits generated SQL on `--> statement-breakpoint` and sends one statement at a time, which matches the TiDB HTTP driver's single-statement limit. Seed upserts use `ON DUPLICATE KEY UPDATE`.
 
 ## Drizzle workflow
 

@@ -57,6 +57,8 @@ import { connect } from '@tidbcloud/serverless';
 import { drizzle } from 'drizzle-orm/tidb-serverless';
 // import the full schema (tables + relations) 📐
 import * as schema from './schema';
+// import URL normalization + `.env.local` loading 🔗
+import { readNormalizedDatabaseUrl } from './url';
 
 
 // 💬 thrown only when `getDb()` is called without DATABASE_URL
@@ -78,10 +80,8 @@ let cachedDb: AbDatabase | undefined;
  * @returns { string | undefined }
  */
 function readDatabaseUrl(): string | undefined {
-  // 🌍 Next.js and Node both expose env on process.env
-  const value = process.env.DATABASE_URL?.trim();
-  // 🚫 empty string counts as unset
-  return value ? value : undefined;
+  // 📄 load `.env.local` for CLI use, then rewrite Prisma `?sslaccept=strict`
+  return readNormalizedDatabaseUrl();
 }
 
 

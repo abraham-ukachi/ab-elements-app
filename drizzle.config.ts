@@ -46,13 +46,20 @@
 
 // import `defineConfig` from `drizzle-kit` 🧰
 import { defineConfig } from 'drizzle-kit';
+// import env loading + Prisma URL rewrite 🔗
+import { loadLocalEnv, normalizeDatabaseUrl } from './database/url';
 
+
+// 📄 drizzle-kit does not load Next.js `.env.local` by itself
+loadLocalEnv();
 
 // 🧪 `generate` never opens a connection; migrate / push need a real TiDB URL.
 //    A placeholder keeps `drizzle-kit generate` working when DATABASE_URL is unset (CI, laptops).
-const databaseUrl: string =
+const rawDatabaseUrl: string =
   process.env.DATABASE_URL?.trim() ||
   'mysql://placeholder:placeholder@127.0.0.1:4000/ab_elements';
+// 🔗 rewrite `?sslaccept=strict` so mysql2 neither warns nor disables TLS
+const databaseUrl: string = normalizeDatabaseUrl(rawDatabaseUrl);
 
 
 // create abElements' Drizzle Kit config as the default export (MySQL dialect, TiDB-compatible)

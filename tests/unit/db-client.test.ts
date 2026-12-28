@@ -115,4 +115,17 @@ describe('🗄️ lazy DB client', () => {
     expect(drizzle).toHaveBeenCalledTimes(1);
     expect(connect).toHaveBeenCalledWith({ url: 'mysql://user:pass@host:4000/ab_elements' });
   });
+
+  it('accepts a Prisma TiDB URL with ?sslaccept=strict', async () => {
+    process.env.DATABASE_URL =
+      'mysql://user:pass@gateway01.eu-central-1.prod.aws.tidbcloud.com:4000/test?sslaccept=strict';
+    const { getDb } = await import('../../database/client');
+    const { connect } = await import('@tidbcloud/serverless');
+    getDb();
+    const passed = (connect as unknown as { mock: { calls: [{ url: string }][] } }).mock.calls[0][0].url;
+    expect(passed).toContain('gateway01.eu-central-1.prod.aws.tidbcloud.com');
+    expect(passed).toContain('/test');
+    expect(passed).not.toContain('sslaccept');
+    expect(passed).toContain('ssl=');
+  });
 });

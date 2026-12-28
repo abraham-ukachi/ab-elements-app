@@ -58,3 +58,5 @@ export {
   resetDb,
   type AbDatabase,
 } from '../../database/client';
+// 🔗 Prisma `?sslaccept=strict` rewrite, also used by drizzle-kit
+export { normalizeDatabaseUrl } from '../../database/url';
