@@ -47,7 +47,9 @@
 // import `defineConfig` from `drizzle-kit` 🧰
 import { defineConfig } from 'drizzle-kit';
 // import env loading + Prisma URL rewrite 🔗
-import { loadLocalEnv, normalizeDatabaseUrl } from './database/url.ts';
+import { loadLocalEnv } from './database/load-env.ts';
+// import Prisma URL rewrite 🔗
+import { normalizeDatabaseUrl } from './database/url.ts';
 
 
 // 📄 drizzle-kit does not load Next.js `.env.local` by itself

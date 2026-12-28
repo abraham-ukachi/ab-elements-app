@@ -52,7 +52,7 @@ import { getDb } from './client.ts';
 // import the idempotent runner 🔁
 import { applySeed } from './seed-runner.ts';
 // import `.env.local` loading (CLI does not get Next.js env loading) 📄
-import { loadLocalEnv } from './url.ts';
+import { loadLocalEnv } from './load-env.ts';
 
 
 // 📄 pick up DATABASE_URL from `.env.local` when the shell did not export it

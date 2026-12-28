@@ -44,17 +44,21 @@
 */
 
 
-// 🔐 Better Auth's 4 standard MySQL tables (0.2.45 kickoff; Better Auth itself lands in 0.2.46).
+// 🔐 Better Auth's 4 standard MySQL tables plus the database-backed `rateLimit` table (0.2.46).
 //    IDs are varchar(36) so they can be primary keys AND foreign keys on MySQL / TiDB
 //    (TEXT keys need a prefix length, which Better Auth's CLI now avoids).
+//    JS property names stay camelCase (`emailVerified`, `lastRequest`) so the Drizzle
+//    adapter can map Better Auth fields; SQL column names stay snake_case.
 
 
 // import Drizzle's SQL helper for TiDB-safe timestamp defaults 🕒
 import { sql } from 'drizzle-orm';
 // import the MySQL column builders from `drizzle-orm` 🧱
 import {
+  bigint,
   boolean,
   index,
+  int,
   mysqlTable,
   text,
   timestamp,
@@ -179,3 +183,18 @@ export const verification = mysqlTable(
     index('verification_identifier_idx').on(table.identifier),
   ],
 );
+
+
+// 🚦 Better Auth database-backed rate-limit counters (storage: "database").
+//    Serverless Functions do not share memory, so TiDB holds the window.
+//    `lastRequest` is epoch milliseconds and MUST be BIGINT, not INT.
+export const rateLimit = mysqlTable('rate_limit', {
+  // 🆔 Better Auth primary key (string, never AUTO_INCREMENT)
+  id: varchar('id', { length: AUTH_ID_LENGTH }).primaryKey(),
+  // 🔑 unique limiter key (typically IP + path)
+  key: varchar('key', { length: 255 }).notNull().unique(),
+  // 🔢 requests counted in the current window
+  count: int('count').notNull(),
+  // 🕒 last request time as epoch ms (JS timestamps overflow INT)
+  lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
+});

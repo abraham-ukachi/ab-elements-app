@@ -59,7 +59,9 @@ import { drizzle } from 'drizzle-orm/tidb-serverless';
 // import the migrator splitter 🚚
 import { readMigrationFiles } from 'drizzle-orm/migrator';
 // import URL helpers 🔗
-import { loadLocalEnv, normalizeDatabaseUrl } from '../../database/url';
+import { loadLocalEnv } from '../../database/load-env';
+// import URL helpers 🔗
+import { normalizeDatabaseUrl } from '../../database/url';
 // import a seed table for the upsert SQL check 🌱
 import { locales } from '../../database/schema';
 // import the locale upsert payload 🔁
@@ -137,15 +139,16 @@ describe('📄 loadLocalEnv', () => {
 describe('🚚 migration statement splitting', () => {
   it('splits the generated SQL on statement breakpoints', () => {
     const migrations = readMigrationFiles({ migrationsFolder: './database/migrations' });
-    expect(migrations).toHaveLength(1);
+    expect(migrations).toHaveLength(2);
     expect(migrations[0]?.sql.length).toBeGreaterThan(50);
-    const joined = migrations[0]?.sql.join('\n') ?? '';
+    const joined = migrations.map((migration) => migration.sql.join('\n')).join('\n');
     expect(joined).toContain('CREATE TABLE `user`');
     expect(joined).toContain('CREATE TABLE `locales`');
+    expect(joined).toContain('CREATE TABLE `rate_limit`');
     expect(joined).not.toContain('--> statement-breakpoint');
-    const sqlFile = readdirSync('./database/migrations').find((name) => name.endsWith('.sql'));
-    expect(sqlFile).toBeDefined();
-    const raw = readFileSync(`./database/migrations/${sqlFile}`, 'utf8');
+    const sqlFiles = readdirSync('./database/migrations').filter((name) => name.endsWith('.sql'));
+    expect(sqlFiles.length).toBeGreaterThanOrEqual(2);
+    const raw = sqlFiles.map((name) => readFileSync(`./database/migrations/${name}`, 'utf8')).join('\n');
     expect(raw).toContain('--> statement-breakpoint');
   });
 });

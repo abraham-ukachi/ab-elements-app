@@ -4,13 +4,14 @@
 --  Target   : MySQL 8.0.16+ / 8.4 LTS and TiDB Cloud Starter (MySQL dialect).
 --  ORM      : Drizzle (`database/schema.ts`). Apply with `pnpm db:migrate`
 --             (generated SQL lives in `database/migrations/`).
---  Status   : Kickoff for 0.2.45. Better Auth (0.2.46) and Resend (0.2.48) follow.
+--  Status   : 0.2.46 wires Better Auth. Resend (0.2.48) and GitHub OAuth (0.2.49) follow.
 --  Author   : Abraham Ukachi <abrahamukachi@gmail.com>
 --  License  : MIT
 --
 --  Conventions
 --  - Auth uses Better Auth's 4 standard tables: `user`, `session`, `account`,
---    `verification`, with varchar(36) string IDs.
+--    `verification`, plus `rate_limit` for database-backed rate limiting,
+--    with varchar(36) string IDs.
 --  - Every app table that belongs to a person references `user.id`.
 --  - Catalogue / docs tables keep integer surrogate keys.
 --  - Timestamps are UTC. App tables use DATETIME(3); Better Auth tables use
@@ -84,6 +85,16 @@ CREATE TABLE `verification` (
   `updated_at` timestamp(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (`id`),
   KEY `verification_identifier_idx` (`identifier`)
+);
+
+-- Better Auth rateLimit model. `last_request` is epoch milliseconds (BIGINT).
+CREATE TABLE `rate_limit` (
+  `id` varchar(36) NOT NULL,
+  `key` varchar(255) NOT NULL,
+  `count` int NOT NULL,
+  `last_request` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `rate_limit_key_unique` (`key`)
 );
 
 

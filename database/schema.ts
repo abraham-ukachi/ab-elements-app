@@ -47,7 +47,7 @@
 // 📐 drizzle-kit and `getDb()` both load this barrel: Better Auth tables, app tables, relations.
 
 
-// 🔐 Better Auth's 4 standard tables
+// 🔐 Better Auth's 4 standard tables + the database-backed rateLimit table
 export * from './auth-schema.ts';
 // 📦 every app & catalogue table
 export * from './app-schema.ts';
@@ -61,6 +61,7 @@ export const SCHEMA_TABLE_NAMES = [
   'session',
   'account',
   'verification',
+  'rate_limit',
   'locales',
   'doc_versions',
   'profiles',
